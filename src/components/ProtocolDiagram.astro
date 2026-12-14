@@ -1,0 +1,115 @@
+---
+import type { Locale } from '../data/site';
+
+interface Props {
+  variant: 'ble' | 'mqtt' | 'chs';
+  locale: Locale;
+}
+
+const { variant, locale } = Astro.props;
+const isPl = locale === 'pl';
+---
+
+<div class="diagram-box">
+  {variant === 'ble' && (
+    <svg
+      viewBox="0 0 760 190"
+      role="img"
+      aria-label={isPl ? 'Schemat komunikacji bezpośredniej BLE między telefonem z AmperSense a ESP32' : 'Direct BLE communication diagram between AmperSense phone app and ESP32'}
+      style="width: 100%; max-width: 760px; margin-inline: auto;"
+    >
+      <rect x="16" y="34" width="210" height="120" rx="10" fill="#151A20" stroke="#252E38" stroke-width="1.5" />
+      <text x="121" y="70" fill="#EEF2F6" font-size="15" font-weight="600" text-anchor="middle">AmperSense (Android)</text>
+      <text x="121" y="94" fill="#A8B3C2" font-size="12" text-anchor="middle">{isPl ? 'Klient BLE GATT' : 'BLE GATT Client'}</text>
+      <text x="121" y="118" fill="#7C899B" font-size="11" text-anchor="middle">{isPl ? 'Bez Wi-Fi, bez brokera' : 'No Wi-Fi, no broker'}</text>
+
+      <rect x="534" y="34" width="210" height="120" rx="10" fill="#151A20" stroke="#14B8A6" stroke-opacity="0.55" stroke-width="1.5" />
+      <text x="639" y="70" fill="#EEF2F6" font-size="15" font-weight="600" text-anchor="middle">ESP32</text>
+      <text x="639" y="94" fill="#A8B3C2" font-size="12" text-anchor="middle">{isPl ? 'Serwer BLE GATT' : 'BLE GATT Server'}</text>
+      <text x="639" y="118" fill="#7C899B" font-size="11" text-anchor="middle">{isPl ? 'Serwis + Charakterystyki UUID' : 'Service + Characteristic UUIDs'}</text>
+
+      <!-- TX arrow -->
+      <line x1="234" y1="70" x2="520" y2="70" stroke="#2DD4BF" stroke-width="2" />
+      <polygon points="526,70 515,64 515,76" fill="#2DD4BF" />
+      <text x="380" y="58" fill="#2DD4BF" font-size="12" font-family="monospace" text-anchor="middle">TX WRITE: "ON", "42", "RGB:255,0,0"</text>
+
+      <!-- RX arrow -->
+      <line x1="526" y1="118" x2="240" y2="118" stroke="#38BDF8" stroke-width="2" />
+      <polygon points="234,118 245,112 245,124" fill="#38BDF8" />
+      <text x="380" y="140" fill="#38BDF8" font-size="12" font-family="monospace" text-anchor="middle">RX NOTIFY / READ: "23.5", "OK"</text>
+    </svg>
+  )}
+
+  {variant === 'mqtt' && (
+    <svg
+      viewBox="0 0 760 220"
+      role="img"
+      aria-label={isPl ? 'Schemat komunikacji MQTT: AmperSense i ESP32 łączą się niezależnie z brokerem MQTT' : 'MQTT communication diagram: AmperSense and ESP32 connect independently to an MQTT broker'}
+      style="width: 100%; max-width: 760px; margin-inline: auto;"
+    >
+      <rect x="14" y="42" width="190" height="128" rx="10" fill="#151A20" stroke="#252E38" stroke-width="1.5" />
+      <text x="109" y="76" fill="#EEF2F6" font-size="14" font-weight="600" text-anchor="middle">AmperSense</text>
+      <text x="109" y="98" fill="#A8B3C2" font-size="11.5" text-anchor="middle">{isPl ? 'Klient MQTT' : 'MQTT Client'}</text>
+      <text x="109" y="122" fill="#7C899B" font-size="10.5" font-family="monospace" text-anchor="middle">SUB: {'{base}/#'}</text>
+      <text x="109" y="142" fill="#7C899B" font-size="10.5" font-family="monospace" text-anchor="middle">PUB: .../set</text>
+
+      <rect x="285" y="30" width="190" height="152" rx="10" fill="#1B222A" stroke="#14B8A6" stroke-opacity="0.6" stroke-width="1.5" />
+      <text x="380" y="64" fill="#EEF2F6" font-size="14" font-weight="600" text-anchor="middle">{isPl ? 'Broker MQTT' : 'MQTT Broker'}</text>
+      <text x="380" y="86" fill="#A8B3C2" font-size="11.5" text-anchor="middle">{isPl ? 'np. Mosquitto (LAN:1883)' : 'e.g. Mosquitto (LAN:1883)'}</text>
+      <text x="380" y="114" fill="#2DD4BF" font-size="10.5" font-family="monospace" text-anchor="middle">{'{base}/device/status'}</text>
+      <text x="380" y="134" fill="#7C899B" font-size="10.5" text-anchor="middle">{isPl ? 'Retain: online / LWT: offline' : 'Retain: online / LWT: offline'}</text>
+      <text x="380" y="156" fill="#7C899B" font-size="10.5" text-anchor="middle">{isPl ? 'Osobny serwer pośredniczący' : 'Separate relay server'}</text>
+
+      <rect x="556" y="42" width="190" height="128" rx="10" fill="#151A20" stroke="#252E38" stroke-width="1.5" />
+      <text x="651" y="76" fill="#EEF2F6" font-size="14" font-weight="600" text-anchor="middle">ESP32 (Wi-Fi)</text>
+      <text x="651" y="98" fill="#A8B3C2" font-size="11.5" text-anchor="middle">{isPl ? 'Klient MQTT (PubSubClient)' : 'MQTT Client (PubSubClient)'}</text>
+      <text x="651" y="122" fill="#7C899B" font-size="10.5" font-family="monospace" text-anchor="middle">SUB: .../set</text>
+      <text x="651" y="142" fill="#7C899B" font-size="10.5" font-family="monospace" text-anchor="middle">PUB: .../state + 10s ping</text>
+
+      <!-- Left arrows -->
+      <line x1="208" y1="86" x2="279" y2="86" stroke="#2DD4BF" stroke-width="2" />
+      <polygon points="283,86 274,81 274,91" fill="#2DD4BF" />
+      <line x1="281" y1="126" x2="210" y2="126" stroke="#38BDF8" stroke-width="2" />
+      <polygon points="206,126 215,121 215,131" fill="#38BDF8" />
+
+      <!-- Right arrows -->
+      <line x1="479" y1="86" x2="550" y2="86" stroke="#2DD4BF" stroke-width="2" />
+      <polygon points="554,86 545,81 545,91" fill="#2DD4BF" />
+      <line x1="552" y1="126" x2="481" y2="126" stroke="#38BDF8" stroke-width="2" />
+      <polygon points="477,126 486,121 486,131" fill="#38BDF8" />
+
+      <text x="380" y="206" fill="#7C899B" font-size="11.5" text-anchor="middle">
+        {isPl
+          ? '„Broker OK” oznacza połączenie telefonu z brokerem; obecność ESP32 wygasa po 45 s bez aktywności.'
+          : '"Broker OK" means the phone reached the broker; ESP32 presence times out after 45 s without fresh activity.'}
+      </text>
+    </svg>
+  )}
+
+  {variant === 'chs' && (
+    <svg
+      viewBox="0 0 760 190"
+      role="img"
+      aria-label={isPl ? 'Schemat synchronizacji historii wykresów CHS v1 między buforem RAM ESP32 a bazą SQLite w AmperSense' : 'Chart History Sync (CHS v1) diagram between ESP32 RAM ring buffer and AmperSense SQLite storage'}
+      style="width: 100%; max-width: 760px; margin-inline: auto;"
+    >
+      <rect x="16" y="34" width="220" height="118" rx="10" fill="#151A20" stroke="#14B8A6" stroke-opacity="0.55" stroke-width="1.5" />
+      <text x="126" y="66" fill="#EEF2F6" font-size="14" font-weight="600" text-anchor="middle">ESP32 RAM Ring Buffer</text>
+      <text x="126" y="90" fill="#A8B3C2" font-size="11.5" text-anchor="middle">{isPl ? 'Do 120 próbek (interwał 1 s – 1 h)' : 'Up to 120 samples (1 s–1 h interval)'}</text>
+      <text x="126" y="114" fill="#7C899B" font-size="11" text-anchor="middle">{isPl ? 'Restart ESP32 czyści niezsynchronizowany RAM' : 'ESP32 restart clears unsynced RAM'}</text>
+
+      <rect x="524" y="34" width="220" height="118" rx="10" fill="#151A20" stroke="#252E38" stroke-width="1.5" />
+      <text x="634" y="66" fill="#EEF2F6" font-size="14" font-weight="600" text-anchor="middle">AmperSense SQLite</text>
+      <text x="634" y="90" fill="#A8B3C2" font-size="11.5" text-anchor="middle">{isPl ? 'Do 120 próbek / seria (trwałe lokalnie)' : 'Up to 120 samples / series (local DB)'}</text>
+      <text x="634" y="114" fill="#7C899B" font-size="11" text-anchor="middle">{isPl ? 'Deduplikacja: boot_id + sample_seq' : 'Deduplicated by boot_id + sample_seq'}</text>
+
+      <line x1="244" y1="74" x2="514" y2="74" stroke="#38BDF8" stroke-width="2" />
+      <polygon points="520,74 509,68 509,80" fill="#38BDF8" />
+      <text x="380" y="62" fill="#38BDF8" font-size="11.5" font-family="monospace" text-anchor="middle">CHS v1: AS1|HELLO / SYNC (BLE hist / MQTT hist/data)</text>
+
+      <line x1="516" y1="116" x2="246" y2="116" stroke="#2DD4BF" stroke-width="2" />
+      <polygon points="240,116 251,110 251,122" fill="#2DD4BF" />
+      <text x="380" y="138" fill="#2DD4BF" font-size="11.5" font-family="monospace" text-anchor="middle">AS1|ACK (BLE hist / MQTT hist/cmd)</text>
+    </svg>
+  )}
+</div>

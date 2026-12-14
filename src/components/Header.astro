@@ -1,0 +1,88 @@
+---
+import BrandMark from './BrandMark.astro';
+import Icon from './Icon.astro';
+import { SITE, UI_TEXT, getAlternatePath, getMainNav, localePath, type Locale } from '../data/site';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const nav = getMainNav(locale);
+const t = UI_TEXT[locale];
+const currentPath = Astro.url.pathname;
+const enHref = getAlternatePath(currentPath, 'en');
+const plHref = getAlternatePath(currentPath, 'pl');
+
+function isActive(href: string): boolean {
+  if (href === localePath(locale, '/')) {
+    return currentPath === href;
+  }
+  return currentPath.startsWith(href);
+}
+---
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand-link" href={localePath(locale, '/')} aria-label={`${SITE.name} Home`}>
+      <BrandMark size={28} />
+      <span>{SITE.name}</span>
+    </a>
+
+    <nav class="main-nav" aria-label={locale === 'pl' ? 'Nawigacja główna' : 'Main navigation'}>
+      {nav.map((item) => (
+        <a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>
+          {item.label}
+        </a>
+      ))}
+    </nav>
+
+    <div class="header-actions">
+      <div class="lang-switch" role="group" aria-label={locale === 'pl' ? 'Wybór języka' : 'Language selector'}>
+        <a href={enHref} hreflang="en" aria-current={locale === 'en' ? 'true' : undefined}>EN</a>
+        <a href={plHref} hreflang="pl" aria-current={locale === 'pl' ? 'true' : undefined}>PL</a>
+      </div>
+
+      <a
+        class="btn btn-primary btn-sm header-cta"
+        href={SITE.app.googlePlayUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <Icon name="download" size={15} />
+        <span>Google Play</span>
+      </a>
+
+      <button
+        type="button"
+        class="menu-toggle"
+        id="mobile-menu-toggle"
+        aria-expanded="false"
+        aria-controls="mobile-nav-drawer"
+        aria-label={t.menuToggle}
+      >
+        <Icon name="menu" size={20} />
+      </button>
+    </div>
+  </div>
+
+  <div class="mobile-drawer" id="mobile-nav-drawer">
+    <nav aria-label={locale === 'pl' ? 'Nawigacja mobilna' : 'Mobile navigation'}>
+      {nav.map((item) => (
+        <a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>
+          {item.label}
+        </a>
+      ))}
+      <a href={localePath(locale, '/faq/')}>FAQ</a>
+      <a href={localePath(locale, '/support/')}>{locale === 'pl' ? 'Wsparcie' : 'Support'}</a>
+      <a
+        href={SITE.app.googlePlayUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        style="color: var(--accent-bright); font-weight: 600;"
+      >
+        {t.getOnGooglePlay} ↗
+      </a>
+    </nav>
+  </div>
+</header>

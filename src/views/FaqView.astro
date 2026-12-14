@@ -1,0 +1,77 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import { FAQ_ENTRIES } from '../data/faq';
+import { localePath, type Locale } from '../data/site';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const isPl = locale === 'pl';
+
+const title = isPl
+  ? 'FAQ – Najczęściej zadawane pytania o AmperSense i ESP32'
+  : 'FAQ – Frequently Asked Questions about AmperSense & ESP32';
+const description = isPl
+  ? 'Odpowiedzi na najważniejsze pytania o AmperSense: BLE, MQTT, kompatybilne płytki ESP32, generator kodu Arduino, historia wykresów, Super Widgets, Free vs Premium, iOS i ESPHome.'
+  : 'Factual answers to common questions about AmperSense: BLE, MQTT, supported ESP32 boards, Arduino code generator, chart history, Super Widgets, Free vs Premium, iOS, and ESPHome.';
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: FAQ_ENTRIES.map((item) => ({
+    '@type': 'Question',
+    name: item.question[locale],
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: item.answer[locale],
+    },
+  })),
+};
+---
+
+<BaseLayout title={title} description={description} locale={locale} jsonLd={faqSchema}>
+  <section class="page-hero">
+    <div class="container">
+      <Breadcrumbs
+        items={[
+          { label: isPl ? 'Strona główna' : 'Home', href: localePath(locale, '/') },
+          { label: 'FAQ' },
+        ]}
+      />
+      <span class="eyebrow">{isPl ? 'Pytania i odpowiedzi' : 'Answers & Reference'}</span>
+      <h1>{isPl ? 'Najczęściej zadawane pytania (FAQ)' : 'Frequently Asked Questions'}</h1>
+      <p class="lead" style="max-width: 760px;">
+        {isPl
+          ? 'Konkretne odpowiedzi oparte na rzeczywistych możliwościach i ograniczeniach aplikacji AmperSense.'
+          : 'Direct, verified answers covering AmperSense capabilities, supported hardware, protocols, and limitations.'}
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container-narrow">
+      <div class="faq-list">
+        {FAQ_ENTRIES.map((entry, idx) => (
+          <details class="faq-item" id={entry.id} open={idx < 3}>
+            <summary>{entry.question[locale]}</summary>
+            <div class="faq-body">
+              <p>{entry.answer[locale]}</p>
+            </div>
+          </details>
+        ))}
+      </div>
+
+      <div style="margin-top: 32px; display: flex; flex-wrap: wrap; gap: 12px;">
+        <a class="btn btn-primary" href={localePath(locale, '/support/')}>
+          {isPl ? 'Potrzebujesz pomocy? Przejdź do Wsparcia' : 'Need more help? Visit Support'}
+        </a>
+        <a class="btn btn-secondary" href={localePath(locale, '/docs/')}>
+          {isPl ? 'Pełna dokumentacja' : 'Full Documentation'}
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,121 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import { SITE, localePath, type Locale } from '../data/site';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const isPl = locale === 'pl';
+
+const title = isPl ? 'Centrum pomocy i diagnostyka – AmperSense' : 'Support & Troubleshooting – AmperSense';
+const description = isPl
+  ? 'Rozwiązywanie problemów z BLE, MQTT, UUID, topikami, brakiem danych z ESP32, generatorem kodu, przywracaniem zakupów Premium i eksportem JSON.'
+  : 'Troubleshoot BLE, MQTT, missing ESP32 data, UUIDs, topics, Arduino Code Generator, Premium purchase restoration, and JSON backups, or contact AM Studio Labs.';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  name: title,
+  description,
+  inLanguage: locale,
+};
+---
+
+<BaseLayout title={title} description={description} locale={locale} jsonLd={jsonLd}>
+  <section class="page-hero">
+    <div class="container">
+      <Breadcrumbs
+        items={[
+          { label: isPl ? 'Strona główna' : 'Home', href: localePath(locale, '/') },
+          { label: isPl ? 'Wsparcie' : 'Support' },
+        ]}
+      />
+      <span class="eyebrow">{isPl ? 'Pomoc techniczna' : 'Help Center'}</span>
+      <h1>{isPl ? 'Wsparcie i rozwiązywanie problemów' : 'Support & Troubleshooting'}</h1>
+      <p class="lead" style="max-width: 760px;">
+        {isPl
+          ? 'Sprawdź najczęstsze przyczyny problemów z komunikacją BLE i MQTT, przywracaniem subskrypcji oraz kopiami zapasowymi, lub skontaktuj się bezpośrednio z deweloperem.'
+          : 'Diagnose common BLE, MQTT, UUID, topic, code generator, subscription, and backup issues, or reach AM Studio Labs directly.'}
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container-narrow prose">
+      <h2>{isPl ? 'Szybka tabela diagnostyczna (Objaw → Przyczyna → Co sprawdzić)' : 'Quick Diagnostic Checklist (Symptom → Cause → Fix)'}</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>{isPl ? 'Objaw' : 'Symptom'}</th>
+              <th>{isPl ? 'Prawdopodobna przyczyna' : 'Likely Cause'}</th>
+              <th>{isPl ? 'Co sprawdzić' : 'What to Check'}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>{isPl ? 'MQTT: „Broker OK”, ale urządzenie offline' : 'MQTT: "Broker OK" but device offline'}</strong></td>
+              <td>{isPl ? 'Telefon widzi broker, ale ESP32 nie wysyła obecności lub nie pasuje Base Topic.' : 'Phone reached broker, but ESP32 is not signalling presence or Base Topic mismatches.'}</td>
+              <td>{isPl ? 'Czy ESP32 publikuje "online" (retain=true) na {base}/device/status co ~10 s? Czy Base Topic jest identyczny (bez ukośnika na końcu)? Timeout to 45 s.' : 'Does ESP32 publish "online" (retain=true) on {base}/device/status every ~10 s? Does Base Topic match without a trailing slash? Timeout is 45 s.'}</td>
+            </tr>
+            <tr>
+              <td><strong>{isPl ? 'MQTT: komendy wychodzą, brak odczytów' : 'MQTT: commands go out, reads stay silent'}</strong></td>
+              <td>{isPl ? 'Publikowanie na .../set nie potwierdza, że ESP32 żyje; odczyt wymaga osobnego topiku.' : 'Publishing to .../set does not prove ESP32 is alive; reads require a separate read topic.'}</td>
+              <td>{isPl ? 'Czy ESP32 subskrybuje topik zapisu i publikuje na topik odczytu (.../state)? Porównaj ścieżki znak po znaku.' : 'Does ESP32 subscribe to .../set and publish to .../state? Compare full paths character by character.'}</td>
+            </tr>
+            <tr>
+              <td><strong>{isPl ? 'BLE: urządzenie niewidoczne na liście' : 'BLE: device not listed'}</strong></td>
+              <td>{isPl ? 'Brak uprawnień, wyłączony Bluetooth lub ESP32 nie rozgłasza się.' : 'Permissions blocked, Bluetooth off, or ESP32 not advertising.'}</td>
+              <td>{isPl ? 'Włącz Bluetooth, przyznaj uprawnienia Urządzenia w pobliżu / Lokalizacja, sprawdź zasilanie ESP32 i uruchom ponownie „Find device”.' : 'Turn Bluetooth ON, grant Nearby devices / Location permissions, check ESP32 power/distance, and retry "Find device".'}</td>
+            </tr>
+            <tr>
+              <td><strong>{isPl ? 'BLE: połączono, ale widżet nie reaguje' : 'BLE: connected but widget does nothing'}</strong></td>
+              <td>{isPl ? 'Błędny Service/Characteristic UUID lub brak właściwości WRITE / NOTIFY.' : 'Wrong Service/Characteristic UUID or missing WRITE/NOTIFY property in firmware.'}</td>
+              <td>{isPl ? 'Skopiuj UUID 1:1 ze szkicu. Switch wymaga WRITE, Gauge/Chart/LED wymagają NOTIFY.' : 'Copy UUIDs 1:1 from your sketch. Switch requires WRITE; Gauge/Chart/LED require NOTIFY.'}</td>
+            </tr>
+            <tr>
+              <td><strong>{isPl ? 'Wartość widżetu się nie aktualizuje' : 'Widget value never updates'}</strong></td>
+              <td>{isPl ? 'Błędny kanał, zły format payloadu lub jednostka dopisana do tekstu.' : 'Wrong channel, invalid payload format, or unit appended to numeric text.'}</td>
+              <td>{isPl ? 'Wysyłaj czyste wartości UTF-8 (np. "23.5", "ON"). Jednostka jest ustawiana tylko w UI.' : 'Send plain UTF-8 values (e.g. "23.5", "ON"). Configure units in widget settings, never inside payloads.'}</td>
+            </tr>
+            <tr>
+              <td><strong>{isPl ? 'Generator kodu: błąd walidacji BLE' : 'Code Generator: BLE validation error'}</strong></td>
+              <td>{isPl ? 'Zbyt wiele charakterystyk GATT dla jednego projektu BLE (np. kilka wielokanałowych Super Widgets).' : 'Too many BLE GATT characteristics in one project (e.g. multiple multi-channel Super Widgets).'}</td>
+              <td>{isPl ? 'Zmniejsz liczbę kanałów (lub wyłącz zbędny RX Feedback) albo przełącz projekt na MQTT.' : 'Reduce channel count (or disable unused RX Feedback) or switch the project to MQTT.'}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>{isPl ? 'Subskrypcja Premium i przywracanie zakupów' : 'Premium Subscription & Purchase Restoration'}</h2>
+      <ul>
+        <li>{isPl ? 'Upewnij się, że w Google Play jesteś zalogowany na to samo konto Google, z którego dokonano zakupu.' : 'Verify you are signed into Google Play with the same Google account used for the original purchase.'}</li>
+        <li>{isPl ? 'Otwórz w aplikacji Ustawienia → Subskrypcja → AmperSense Premium, aby przywrócić uprawnienia.' : 'Open Settings → Subscription → AmperSense Premium inside the app to restore entitlements.'}</li>
+        <li>{isPl ? 'Jeśli problem nadal występuje, skopiuj swój anonimowy identyfikator subskrypcji ($RCAnonymousID) z Ustawień i dołącz go do wiadomości e-mail do wsparcia.' : 'If access still does not restore, copy your anonymous Subscription identifier ($RCAnonymousID) from Settings and include it when emailing support.'}</li>
+      </ul>
+
+      <h2>{isPl ? 'Import i eksport konfiguracji (JSON)' : 'Configuration Backup & Restore (JSON)'}</h2>
+      <p>
+        {isPl
+          ? 'Aby przenieść dashboardy na nowy telefon lub zabezpieczyć konfigurację przed resetem: użyj Ustawienia → Dane → Eksportuj konfigurację, a następnie Importuj konfigurację. Import dodaje dashboardy, widżety (w tym komponenty Super Widgets) i projekty Generatora z pliku JSON.'
+          : 'To move dashboards to a new phone or safeguard your setup: use Settings → Data → Export configuration, then Import configuration. Import adds dashboards, widgets (including Super Widget components), and Generator projects from your JSON backup.'}
+      </p>
+
+      <h2>{isPl ? 'Kontakt z deweloperem (AM Studio Labs)' : 'Contact Developer (AM Studio Labs)'}</h2>
+      <div class="card">
+        <p style="margin-bottom: 8px;">
+          <strong>{isPl ? 'E-mail wsparcia, zgłoszeń błędów i prywatności:' : 'Support, bug reports, and privacy email:'}</strong>{' '}
+          <a href={`mailto:${SITE.publisher.email}`}>{SITE.publisher.email}</a>
+        </p>
+        <p style="margin-bottom: 0; font-size: 0.9rem;">
+          {isPl
+            ? 'Możesz też użyć opcji „Kontakt z deweloperem” bezpośrednio w Ustawieniach aplikacji AmperSense. Aby przyspieszyć diagnozę, podaj wersję aplikacji (widoczną na dole Ustawień), model płytki ESP32 oraz protokół (BLE lub MQTT).'
+            : 'You can also use "Contact developer" inside AmperSense Settings. To speed up troubleshooting, include your app version (shown at the bottom of Settings), ESP32 board model, and protocol (BLE or MQTT).'}
+        </p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,144 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import ProtocolDiagram from '../components/ProtocolDiagram.astro';
+import { SITE, localePath, type Locale } from '../data/site';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const isPl = locale === 'pl';
+
+const title = isPl
+  ? 'BLE vs MQTT w AmperSense – Porównanie komunikacji z ESP32'
+  : 'BLE vs MQTT in AmperSense – ESP32 Communication Comparison';
+const description = isPl
+  ? 'Szczegółowe porównanie Bluetooth Low Energy (BLE) i MQTT dla ESP32 w AmperSense: wymagania, zasięg, konfiguracja kanałów, obecność urządzenia i kiedy wybrać dany protokół.'
+  : 'Detailed comparison of Bluetooth Low Energy (BLE) and MQTT for ESP32 in AmperSense: architecture, requirements, channel setup, presence tracking, and when to choose each.';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'TechArticle',
+  headline: title,
+  description,
+  inLanguage: locale,
+  dateModified: SITE.docsUpdated,
+  author: { '@type': 'Organization', name: SITE.publisher.name },
+};
+---
+
+<BaseLayout title={title} description={description} locale={locale} ogType="article" jsonLd={jsonLd}>
+  <section class="page-hero">
+    <div class="container">
+      <Breadcrumbs
+        items={[
+          { label: isPl ? 'Strona główna' : 'Home', href: localePath(locale, '/') },
+          { label: 'BLE vs MQTT' },
+        ]}
+      />
+      <span class="eyebrow">{isPl ? 'Architektura komunikacji' : 'Communication Protocols'}</span>
+      <h1>{isPl ? 'BLE vs MQTT w AmperSense' : 'BLE vs MQTT in AmperSense'}</h1>
+      <p class="lead" style="max-width: 760px;">
+        {isPl
+          ? 'Oba protokoły w AmperSense przesyłają ten sam format danych — tekst UTF-8 — ale różnią się architekturą sieciową, konfiguracją kanałów i zakresem zastosowań.'
+          : 'Both protocols in AmperSense use the exact same UTF-8 text payload contract, but differ in network topology, channel addressing, and deployment constraints.'}
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container-narrow prose">
+      <div class="summary-box">
+        <p>
+          <strong>{isPl ? 'Szybka decyzja:' : 'Quick rule of thumb:'}</strong>{' '}
+          {isPl
+            ? 'Wybierz BLE, jeśli chcesz sterować ESP32 bezpośrednio z bliska bez Wi-Fi i brokera (np. w terenie, warsztacie, na ESP32-H2). Wybierz MQTT, jeśli urządzenie stoi w sieci Wi-Fi/LAN, używasz wielu kanałów (np. Switch ×8 + Chart ×3) lub chcesz kontrolować ESP32 z dowolnego miejsca w domu (w tym na ESP32-S2).'
+            : 'Choose BLE for direct short-range control without Wi-Fi or a broker (field use, workbench, or ESP32-H2). Choose MQTT for Wi-Fi/LAN deployments, high channel counts (e.g. Switch ×8 + Chart ×3), whole-home reach, or ESP32-S2 boards.'}
+        </p>
+      </div>
+
+      <h2>{isPl ? 'Tabela porównawcza' : 'Side-by-Side Comparison'}</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>{isPl ? 'Cecha' : 'Criterion'}</th>
+              <th>Bluetooth Low Energy (BLE)</th>
+              <th>MQTT</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>{isPl ? 'Architektura' : 'Architecture'}</strong></td>
+              <td>{isPl ? 'Bezpośrednio telefon ↔ ESP32 (GATT)' : 'Direct phone ↔ ESP32 (GATT)'}</td>
+              <td>{isPl ? 'Telefon ↔ Broker MQTT ↔ ESP32 (Wi-Fi/TCP)' : 'Phone ↔ MQTT Broker ↔ ESP32 (Wi-Fi/TCP)'}</td>
+            </tr>
+            <tr>
+              <td><strong>{isPl ? 'Wymagania infrastruktury' : 'Infrastructure'}</strong></td>
+              <td>{isPl ? 'Brak routera, brak Wi-Fi, brak brokera' : 'No router, no Wi-Fi, no broker'}</td>
+              <td>{isPl ? 'Sieć Wi-Fi + osobny broker MQTT (np. Mosquitto, port 1883)' : 'Wi-Fi network + separate MQTT broker (e.g. Mosquitto, port 1883)'}</td>
+            </tr>
+            <tr>
+              <td><strong>{isPl ? 'Adresowanie kanałów' : 'Channel addressing'}</strong></td>
+              <td>{isPl ? 'Service UUID + Characteristic UUID (WRITE / NOTIFY)' : 'Base Topic + ścieżki .../set (TX) i .../state (RX)'}</td>
+            </tr>
+            <tr>
+              <td><strong>{isPl ? 'Format danych' : 'Payload format'}</strong></td>
+              <td>UTF-8 String (np. <code>ON</code>, <code>23.5</code>)</td>
+              <td>UTF-8 String (np. <code>ON</code>, <code>23.5</code>)</td>
+            </tr>
+            <tr>
+              <td><strong>{isPl ? 'Status połączenia' : 'Presence / Status'}</strong></td>
+              <td>{isPl ? 'Aktywne połączenie GATT z konkretnym ESP32' : 'Active GATT link with the ESP32'}</td>
+              <td>{isPl ? 'Rozdzielony: „Broker OK” vs obecność ESP32 (/device/status + LWT, timeout 45 s)' : 'Separated: "Broker OK" vs ESP32 presence (/device/status + LWT, 45 s timeout)'}</td>
+            </tr>
+            <tr>
+              <td><strong>{isPl ? 'Limit liczby kanałów' : 'Channel capacity'}</strong></td>
+              <td>{isPl ? 'Ograniczony budżetem tablicy BLE GATT (walidowany przez Generator)' : 'Constrained by ESP32 BLE GATT table budget (validated by Generator)'}</td>
+              <td>{isPl ? 'Brak limitu GATT — świetny dla wielu Super Widgets' : 'No GATT limit — well suited for dense Super Widget dashboards'}</td>
+            </tr>
+            <tr>
+              <td><strong>{isPl ? 'Historia wykresów (CHS v1)' : 'Chart History Sync (CHS v1)'}</strong></td>
+              <td>{isPl ? 'Dedykowana charakterystyka historii BLE (ramki AS1|)' : 'Dedicated BLE history characteristic (AS1| frames)'}</td>
+              <td>{isPl ? 'Topiki .../hist/cmd oraz .../hist/data (ramki AS1|)' : '.../hist/cmd and .../hist/data topics (AS1| frames)'}</td>
+            </tr>
+            <tr>
+              <td><strong>{isPl ? 'Kompatybilność układów ESP32' : 'ESP32 hardware support'}</strong></td>
+              <td>{isPl ? 'ESP32, S3, C2, C3, C5, C6, H2 (bez ESP32-S2)' : 'ESP32, S3, C2, C3, C5, C6, H2 (not ESP32-S2)'}</td>
+              <td>{isPl ? 'ESP32, S2, S3, C2, C3, C5, C6 (bez ESP32-H2)' : 'ESP32, S2, S3, C2, C3, C5, C6 (not ESP32-H2)'}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>{isPl ? 'Schemat komunikacji BLE' : 'BLE Communication Diagram'}</h2>
+      <ProtocolDiagram variant="ble" locale={locale} />
+
+      <h2>{isPl ? 'Schemat komunikacji MQTT' : 'MQTT Communication Diagram'}</h2>
+      <ProtocolDiagram variant="mqtt" locale={locale} />
+
+      <div class="grid-2" style="margin-top: 28px;">
+        <div class="card">
+          <h3>{isPl ? 'Kiedy wybrać BLE' : 'When to Choose BLE'}</h3>
+          <ul style="margin-bottom: 0;">
+            <li>{isPl ? 'Brak dostępu do sieci Wi-Fi (teren, samochód, warsztat, ogród).' : 'No Wi-Fi network available (fieldwork, vehicle, bench, garden).'}</li>
+            <li>{isPl ? 'Najszybszy start bez instalowania i utrzymywania brokera.' : 'Fastest possible setup with zero broker installation.'}</li>
+            <li>{isPl ? 'Projekty z układem ESP32-H2 (brak radia Wi-Fi).' : 'Projects built on ESP32-H2 (no Wi-Fi radio).'}</li>
+            <li>{isPl ? 'Bezpośrednie sterowanie z niewielkiej odległości (kilka–kilkanaście metrów).' : 'Direct short-range control within Bluetooth range.'}</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>{isPl ? 'Kiedy wybrać MQTT' : 'When to Choose MQTT'}</h3>
+          <ul style="margin-bottom: 0;">
+            <li>{isPl ? 'Sterowanie w całej sieci domowej LAN (a nawet przez własny VPN/broker).' : 'Whole-home LAN reach (or remote access via your own VPN/broker).'}</li>
+            <li>{isPl ? 'Rozbudowane dashboardy z wieloma kanałami (Switch ×8, Chart ×3, Multi Control).' : 'Dense multi-channel dashboards (Switch ×8, Chart ×3, Multi Control).'}</li>
+            <li>{isPl ? 'Projekty z układem ESP32-S2 (brak BLE) lub integracja z istniejącym brokerem Mosquitto / Home Assistant.' : 'ESP32-S2 boards (no BLE) or integration with an existing Mosquitto broker.'}</li>
+            <li>{isPl ? 'Praca w pełni lokalna w sieci LAN bez dostępu do internetu.' : 'Fully local LAN operation with no internet access required.'}</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,224 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import Icon from '../components/Icon.astro';
+import { localePath, type Locale } from '../data/site';
+import { SCREENSHOTS } from '../data/screenshots';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const isPl = locale === 'pl';
+
+const title = isPl ? 'Funkcje AmperSense – Kontroler IoT dla ESP32' : 'Features – AmperSense ESP32 IoT Controller';
+const description = isPl
+  ? 'Poznaj rzeczywiste funkcje AmperSense: konfigurowalne dashboardy, BLE, MQTT, generator kodu Arduino, buforowanie wykresów CHS v1, Super Widgets, Smart Panels i eksport JSON.'
+  : 'Explore verified AmperSense features: custom IoT dashboards, BLE, MQTT, Arduino code generator, CHS v1 chart buffering, Super Widgets, Smart Panels, and local JSON backup.';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  name: title,
+  description,
+  inLanguage: locale,
+};
+---
+
+<BaseLayout title={title} description={description} locale={locale} jsonLd={jsonLd}>
+  <section class="page-hero">
+    <div class="container">
+      <Breadcrumbs
+        items={[
+          { label: isPl ? 'Strona główna' : 'Home', href: localePath(locale, '/') },
+          { label: isPl ? 'Funkcje' : 'Features' },
+        ]}
+      />
+      <span class="eyebrow">{isPl ? 'Możliwości aplikacji' : 'Verified Capabilities'}</span>
+      <h1>{isPl ? 'Funkcje AmperSense' : 'AmperSense Features'}</h1>
+      <p class="lead" style="max-width: 760px;">
+        {isPl
+          ? 'Wszystkie funkcje opisane poniżej odpowiadają zweryfikowanej architekturze aplikacji AmperSense (punkt odniesienia v2.0.1+26) oraz oficjalnemu Przewodnikowi po widżetach.'
+          : 'Every feature documented on this page reflects the verified AmperSense architecture (reference build v2.0.1+26) and the official in-app Widget Guide.'}
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="summary-box">
+        <p>
+          <strong>{isPl ? 'Ważne rozróżnienie architektury:' : 'Important architectural distinction:'}</strong>{' '}
+          {isPl
+            ? 'AmperSense jest interfejsem sterowania i podglądu działającym na telefonie. Logika wykonawcza (odliczanie timera, realizacja harmonogramu Schedule, sterowanie przekaźnikami czy buforowanie próbek w pamięci RAM) działa autonomicznie na mikrokontrolerze ESP32. Standardowe wersje aplikacji nie utrzymują usługi Foreground Service w tle, nie zapewniają monitoringu 24/7 ani powiadomień push.'
+            : 'AmperSense is the phone-side control and telemetry interface. Autonomous control logic (Timer countdowns, Schedule windows, actuator logic, and RAM sample buffering) executes on the ESP32 microcontroller itself. Standard builds do not run a Foreground Service keep-alive and do not provide 24/7 background monitoring, cloud hosting, or push notifications.'}
+        </p>
+      </div>
+
+      <div class="grid-2">
+        <article class="card">
+          <div class="card-meta"><Icon name="grid" size={18} /> <h3>{isPl ? 'Konfigurowalne dashboardy IoT' : 'Custom IoT Dashboards'}</h3></div>
+          <p>
+            {isPl
+              ? 'Twórz oddzielne dashboardy dla poszczególnych projektów BLE lub MQTT. Przytrzymaj i przeciągnij dowolny kafelek, aby zmienić układ bez osobnego trybu edycji. Edytuj nazwy, zakresy, jednostki i kanały w dowolnym momencie.'
+              : 'Create dedicated dashboards for each BLE or MQTT project. Press and hold any tile to drag and reorder widgets without a separate rearrange mode. Edit labels, ranges, units, and channels anytime.'}
+          </p>
+        </article>
+
+        <article class="card">
+          <div class="card-meta"><Icon name="bluetooth" size={18} /> <h3>Bluetooth Low Energy (BLE)</h3></div>
+          <p>
+            {isPl
+              ? 'Bezpośrednie połączenie telefonu z ESP32 bez Wi-Fi i routera. Charakterystyki WRITE służą do komend, a NOTIFY/READ do odbioru danych. Wszystkie dane przesyłane są jako tekst UTF-8.'
+              : 'Direct phone-to-ESP32 connectivity with no Wi-Fi or router needed. WRITE characteristics carry commands and NOTIFY/READ characteristics deliver telemetry, all encoded as UTF-8 text.'}
+          </p>
+        </article>
+
+        <article class="card">
+          <div class="card-meta"><Icon name="network" size={18} /> <h3>{isPl ? 'MQTT i detekcja obecności ESP32' : 'MQTT & ESP32 Presence Tracking'}</h3></div>
+          <p>
+            {isPl
+              ? 'Łącz się z własnym brokerem lokalnym (np. Mosquitto na LAN:1883 bez internetu) lub zdalnym. Aplikacja odróżnia połączenie z brokerem („Broker OK”) od obecności ESP32 (heartbeat na {baseTopic}/device/status + LWT, timeout 45 s).'
+              : 'Connect to your own local LAN broker (e.g. Mosquitto on port 1883 without internet) or external broker. AmperSense separates broker connectivity ("Broker OK") from ESP32 presence ({baseTopic}/device/status heartbeat + LWT, 45 s timeout).'}
+          </p>
+        </article>
+
+        <article class="card">
+          <div class="card-meta"><Icon name="code" size={18} /> <h3>{isPl ? 'Generator kodu Arduino dla ESP32' : 'ESP32 Arduino Code Generator'}</h3></div>
+          <p>
+            {isPl
+              ? '4-etapowy kreator wspiera ESP32, ESP32-S2, S3, C2, C3, C5, C6, H2 oraz inne płytki z Arduino Core for ESP32. Automatycznie dopasowuje UUID / topiki MQTT, waliduje budżet charakterystyk BLE GATT i zapisuje projekty Generatora.'
+              : 'A 4-step wizard supporting ESP32, ESP32-S2, S3, C2, C3, C5, C6, H2, and other Arduino Core for ESP32 boards. Automatically matches UUIDs/MQTT topics, validates BLE GATT characteristic budgets, and saves Generator projects.'}
+          </p>
+        </article>
+
+        <article class="card">
+          <div class="card-meta"><Icon name="activity" size={18} /> <h3>{isPl ? 'Wykresy, SQLite i Chart History Sync (CHS v1)' : 'Charts, SQLite & Chart History Sync (CHS v1)'}</h3></div>
+          <p>
+            {isPl
+              ? 'Widżet Chart (Free) oraz Chart ×3 i Trend Control (Premium) przechowują do 120 próbek na serię w SQLite. W wygenerowanym firmware opcja buforowania w RAM ESP32 (1 s – 1 h, domyślnie 60 s) pozwala odzyskać próbki po ponownym połączeniu.'
+              : 'Chart (Free), Chart ×3, and Trend Control (Premium) store up to 120 samples per series in SQLite. With generated firmware buffering enabled (1 s–1 h interval, default 60 s), the ESP32 buffers up to 120 samples in RAM and syncs via CHS v1 on reconnect.'}
+          </p>
+        </article>
+
+        <article class="card">
+          <div class="card-meta"><Icon name="sliders" size={18} /> <h3>{isPl ? 'Super Widgets, Smart Panels i RX Feedback' : 'Super Widgets, Smart Panels & RX Feedback'}</h3></div>
+          <p>
+            {isPl
+              ? '10 wielokanałowych kafelków Premium łączy kontrolki i pomiary w jednym miejscu, zachowując niezależne kanały. RX Feedback porównuje komendę z wartością zgłoszoną przez płytkę („Stan zgodny”).'
+              : '10 multi-channel Premium tiles combine controls and telemetry while keeping independent channels per component. RX Feedback compares a command with the value reported by the board ("State matches").'}
+          </p>
+        </article>
+
+        <article class="card">
+          <div class="card-meta"><Icon name="save" size={18} /> <h3>{isPl ? 'Eksport/Import JSON i zarządzanie danymi' : 'JSON Backup, Restore & Local Data'}</h3></div>
+          <p>
+            {isPl
+              ? 'Zapisuj dashboardy, widżety (w tym komponenty Super Widgets) i projekty Generatora do pliku JSON oraz importuj je na inne urządzenie. Możesz osobno wyczyścić dashboardy (z zachowaniem projektów Generatora) lub zresetować aplikację.'
+              : 'Export dashboards, widgets (including Super Widget components), and Generator projects to a local JSON file and import them anytime. Clear dashboards independently while keeping Generator projects, or reset the app cleanly.'}
+          </p>
+        </article>
+
+        <article class="card">
+          <div class="card-meta"><Icon name="book" size={18} /> <h3>{isPl ? 'Wbudowane materiały startowe i personalizacja' : 'Built-in Starter Guides & Personalization'}</h3></div>
+          <p>
+            {isPl
+              ? 'Sekcja Pierwsze kroki zawiera 5 gotowych projektów BLE (LED, impuls LED, temperatura DHT11/DHT22, serwo, potencjometr). W aplikacji dostępny jest też Przewodnik po widżetach z eksportem do PDF, tryb Jasny/Ciemny/Systemowy, 6 palet kolorów i natychmiastowa zmiana języka.'
+              : 'First Steps includes 5 ready-made BLE starter projects (LED, LED pulse, DHT11/DHT22 temperature, Servo control, Potentiometer). Also includes an in-app Widget Guide with PDF export, System/Light/Dark themes, 6 accent palettes, and instant language switching.'}
+          </p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Visual showcase of configuration & settings -->
+  <section class="section section-alt">
+    <div class="container">
+      <div class="section-header">
+        <span class="eyebrow">{isPl ? 'Rzeczywisty interfejs' : 'Real App Interface'}</span>
+        <h2>{isPl ? 'Konfiguracja wielokanałowa, buforowanie i ustawienia' : 'Multi-channel configuration, buffering, and settings'}</h2>
+      </div>
+
+      <div class="screenshot-gallery">
+        <figure class="screenshot-figure">
+          <div class="phone-frame">
+            <Image src={SCREENSHOTS.configMultiControl1} alt={isPl ? 'Konfiguracja Multi Control z opcjonalnym RX Feedback' : 'Multi Control configuration with optional RX Feedback'} widths={[280, 420]} sizes="260px" loading="lazy" />
+          </div>
+          <figcaption>{isPl ? 'Konfiguracja GPIO i opcjonalnego RX Feedback dla każdego przełącznika.' : 'Per-switch GPIO pin and optional RX Feedback configuration.'}</figcaption>
+        </figure>
+
+        <figure class="screenshot-figure">
+          <div class="phone-frame">
+            <Image src={SCREENSHOTS.configChartX3_1} alt={isPl ? 'Konfiguracja automatycznego buforowania RAM ESP32 w Chart x3' : 'Automatic ESP32 RAM buffering configuration in Chart x3'} widths={[280, 420]} sizes="260px" loading="lazy" />
+          </div>
+          <figcaption>{isPl ? 'Niezależne buforowanie RAM ESP32 i interwał próbkowania dla serii Chart ×3.' : 'Independent ESP32 RAM buffering and sampling interval per Chart ×3 series.'}</figcaption>
+        </figure>
+
+        <figure class="screenshot-figure">
+          <div class="phone-frame">
+            <Image src={SCREENSHOTS.settingsAppearanceHelp} alt={isPl ? 'Ustawienia wyglądu, palet kolorów, języka i pomocy w AmperSense' : 'AmperSense Settings: Appearance, color palettes, language, and Help'} widths={[280, 420]} sizes="260px" loading="lazy" />
+          </div>
+          <figcaption>{isPl ? 'Motywy System/Light/Dark, 6 palet akcentów, zmiana języka i centrum pomocy.' : 'System/Light/Dark themes, 6 accent palettes, language switch, and in-app help.'}</figcaption>
+        </figure>
+
+        <figure class="screenshot-figure">
+          <div class="phone-frame">
+            <Image src={SCREENSHOTS.settingsLegalData} alt={isPl ? 'Ustawienia eksportu i importu konfiguracji JSON w AmperSense' : 'AmperSense Settings: JSON configuration export, import, and legal links'} widths={[280, 420]} sizes="260px" loading="lazy" />
+          </div>
+          <figcaption>{isPl ? 'Eksport i import konfiguracji JSON, licencje open-source oraz dokumenty prawne.' : 'JSON configuration export/import, open-source licenses, and legal links.'}</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- Autonomy vs App boundary -->
+  <section class="section">
+    <div class="container-narrow">
+      <h2>{isPl ? 'Aplikacja vs autonomiczna logika ESP32' : 'App Interface vs. Autonomous ESP32 Logic'}</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>{isPl ? 'Obszar' : 'Responsibility'}</th>
+              <th>AmperSense (Android)</th>
+              <th>ESP32 (Firmware)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>{isPl ? 'Interfejs i wizualizacja' : 'UI & Visualization'}</td>
+              <td>{isPl ? 'Renderuje dashboardy, wykresy (SQLite), wskaźniki i wysyła komendy UTF-8.' : 'Renders dashboards, SQLite charts, gauges, and sends UTF-8 commands.'}</td>
+              <td>{isPl ? 'Nie generuje UI; wysyła surowe wartości UTF-8 i odbiera polecenia.' : 'No UI logic; emits plain UTF-8 values and parses incoming commands.'}</td>
+            </tr>
+            <tr>
+              <td>{isPl ? 'Timery i harmonogramy' : 'Timers & Schedules'}</td>
+              <td>{isPl ? 'Waliduje i wysyła TIMER:<min> / SCHEDULE:... oraz pokazuje lokalny czas zakończenia.' : 'Validates and transmits TIMER:<min> / SCHEDULE:... and shows local end clock.'}</td>
+              <td>{isPl ? 'Wykonuje odliczanie i harmonogram po zaimplementowaniu tej logiki w szkicu. Generator zostawia ją do uzupełnienia.' : 'Runs countdowns and schedules once you implement them in firmware. The generator leaves these handlers for you to complete.'}</td>
+            </tr>
+            <tr>
+              <td>{isPl ? 'Praca po wyłączeniu ekranu' : 'When phone is away'}</td>
+              <td>{isPl ? 'Opuszczenie dashboardu lub uśpienie telefonu kończy aktywną sesję komunikacji.' : 'Leaving the dashboard or locking the phone ends the active communication session.'}</td>
+              <td>{isPl ? 'Kontynuuje sterowanie i buforuje do 120 próbek w RAM (gdy włączone CHS v1).' : 'Continues operating and buffers up to 120 samples in RAM (when CHS v1 is enabled).'}</td>
+            </tr>
+            <tr>
+              <td>{isPl ? 'Zabezpieczenia sprzętowe' : 'Hardware safety'}</td>
+              <td>{isPl ? 'Nie zastępuje zabezpieczeń sprzętowych ani obwodów bezpieczeństwa.' : 'Never replaces independent hardware safety cutouts or interlocks.'}</td>
+              <td>{isPl ? 'Powinno posiadać watchdogi, limity i niezależne zabezpieczenia fizyczne.' : 'Must implement watchdogs, bounds checks, and independent physical safeguards.'}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px;">
+        <a class="btn btn-primary" href={localePath(locale, '/getting-started/')}>
+          {isPl ? 'Rozpocznij pierwszy projekt' : 'Start your first project'}
+        </a>
+        <a class="btn btn-secondary" href={localePath(locale, '/pricing/')}>
+          {isPl ? 'Porównaj Free i Premium' : 'Compare Free vs Premium'}
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

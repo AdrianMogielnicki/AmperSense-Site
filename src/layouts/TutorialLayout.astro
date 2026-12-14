@@ -1,0 +1,112 @@
+---
+import type { MarkdownHeading } from 'astro';
+import BaseLayout from './BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import { SITE, UI_TEXT, localePath, type Locale } from '../data/site';
+
+interface Props {
+  title: string;
+  description: string;
+  summary: string;
+  protocol: string;
+  difficulty: string;
+  hardware: string[];
+  widgets: string[];
+  updated: string;
+  locale: Locale;
+  headings: MarkdownHeading[];
+}
+
+const { title, description, summary, protocol, difficulty, hardware, widgets, updated, locale, headings } = Astro.props;
+const isPl = locale === 'pl';
+const t = UI_TEXT[locale];
+const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'TechArticle',
+  headline: title,
+  description,
+  inLanguage: locale,
+  dateModified: updated,
+  author: { '@type': 'Organization', name: SITE.publisher.name },
+  publisher: { '@type': 'Organization', name: SITE.publisher.name },
+};
+---
+
+<BaseLayout title={title} description={description} locale={locale} ogType="article" jsonLd={jsonLd}>
+  <section class="page-hero">
+    <div class="container">
+      <Breadcrumbs
+        items={[
+          { label: isPl ? 'Strona główna' : 'Home', href: localePath(locale, '/') },
+          { label: isPl ? 'Poradniki' : 'Tutorials', href: localePath(locale, '/tutorials/') },
+          { label: title },
+        ]}
+      />
+      <div class="card-meta" style="margin-bottom: 12px;">
+        <span class="badge badge-free">{protocol}</span>
+        <span class="badge">{difficulty}</span>
+      </div>
+      <h1>{title}</h1>
+      <p class="lead" style="max-width: 780px;">{description}</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container" style="display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 36px; align-items: start;">
+      <article class="prose" style="min-width: 0;">
+        <div class="summary-box">
+          <p>{summary}</p>
+        </div>
+        <slot />
+        <p style="font-size: 0.82rem; color: var(--text-muted); margin-top: 32px;">
+          {t.publishedBy} · {t.lastUpdated}: {updated}
+        </p>
+      </article>
+
+      <aside style="display: flex; flex-direction: column; gap: 16px;" data-pagefind-ignore>
+        <div class="card">
+          <h3 style="margin: 0;">{isPl ? 'Wymagany sprzęt' : 'Hardware Required'}</h3>
+          <ul style="margin: 0; padding-left: 18px; color: var(--text-secondary); font-size: 0.88rem;">
+            {hardware.map((item) => (
+              <li>{item}</li>
+            ))}
+          </ul>
+        </div>
+
+        <div class="card">
+          <h3 style="margin: 0;">{isPl ? 'Użyte widżety' : 'Widgets Used'}</h3>
+          <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+            {widgets.map((slug) => (
+              <a class="badge" href={localePath(locale, `/widgets/${slug}/`)}>
+                {slug}
+              </a>
+            ))}
+          </div>
+        </div>
+
+        {tocHeadings.length > 0 && (
+          <div class="docs-toc" style="position: static;">
+            <div class="docs-toc-title">{t.onThisPage}</div>
+            <ul>
+              {tocHeadings.map((h) => (
+                <li class={`depth-${h.depth}`}>
+                  <a href={`#${h.slug}`}>{h.text}</a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </aside>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  @media (max-width: 900px) {
+    .section > .container {
+      grid-template-columns: 1fr !important;
+    }
+  }
+</style>

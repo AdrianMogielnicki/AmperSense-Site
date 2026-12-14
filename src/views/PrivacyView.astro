@@ -1,0 +1,120 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import { SITE, localePath, type Locale } from '../data/site';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const isPl = locale === 'pl';
+
+const title = isPl
+  ? 'Prywatność i łączność lokalna – AmperSense'
+  : 'Privacy & Local Connectivity – AmperSense';
+const description = isPl
+  ? 'Rzeczywisty model prywatności AmperSense: lokalne przechowywanie konfiguracji, brak chmury dashboardów, rola brokera MQTT oraz zakres wykorzystania Google Play i RevenueCat.'
+  : 'How AmperSense handles privacy and connectivity: local-first storage, no AmperSense cloud, local vs external MQTT brokers, and the exact scope of Google Play and RevenueCat.';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  name: title,
+  description,
+  inLanguage: locale,
+};
+---
+
+<BaseLayout title={title} description={description} locale={locale} jsonLd={jsonLd}>
+  <section class="page-hero">
+    <div class="container">
+      <Breadcrumbs
+        items={[
+          { label: isPl ? 'Strona główna' : 'Home', href: localePath(locale, '/') },
+          { label: isPl ? 'Prywatność i łączność lokalna' : 'Privacy & Local Connectivity' },
+        ]}
+      />
+      <span class="eyebrow">{isPl ? 'Architektura offline-first' : 'Offline-First Architecture'}</span>
+      <h1>{isPl ? 'Prywatność i łączność lokalna' : 'Privacy & Local Connectivity'}</h1>
+      <p class="lead" style="max-width: 760px;">
+        {isPl
+          ? 'Przejrzyste wyjaśnienie, co zostaje wyłącznie na Twoim telefonie, jak działa komunikacja BLE i MQTT oraz w jakich przypadkach aplikacja łączy się z usługami zewnętrznymi.'
+          : 'A factual breakdown of what stays strictly on your phone, how BLE and MQTT traffic flows, and the exact scenarios where external services are used.'}
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container-narrow prose">
+      <div class="summary-box">
+        <p>
+          <strong>{isPl ? 'Krótko i konkretnie:' : 'In plain terms:'}</strong>{' '}
+          {isPl
+            ? 'AmperSense jest projektowana jako aplikacja offline-first bez konta użytkownika i bez własnej chmury do przechowywania dashboardów. Nie oznacza to jednak braku jakiegokolwiek przetwarzania poza urządzeniem — obsługa subskrypcji Premium korzysta z Google Play oraz RevenueCat, a w przypadku MQTT dane przechodzą przez broker wybrany przez Ciebie.'
+            : 'AmperSense is designed as an offline-first application with no user account and no AM Studio Labs cloud storing your dashboards. However, it does not claim zero external communication in all cases: Premium billing and restoration use Google Play and RevenueCat, and MQTT traffic flows through whichever broker you configure.'}
+        </p>
+      </div>
+
+      <h2>{isPl ? '1. Co jest przechowywane wyłącznie lokalnie' : '1. What Stays Strictly Local on Your Device'}</h2>
+      <ul>
+        <li>{isPl ? 'Wszystkie dashboardy, konfiguracje widżetów (w tym Super Widgets i Smart Panels), projekty Generatora kodu i ustawienia aplikacji.' : 'All dashboards, widget configurations (including Super Widgets and Smart Panels), Code Generator projects, and app preferences.'}</li>
+        <li>{isPl ? 'Historia pomiarów wykresów (do 120 próbek na serię) zapisana w lokalnej bazie SQLite na telefonie.' : 'Chart measurement history (up to 120 samples per series) stored in local SQLite on your phone.'}</li>
+        <li>{isPl ? 'Kopia zapasowa to świadomie wyeksportowany przez Ciebie lokalny plik JSON — nie jest wysyłana na żaden serwer AM Studio Labs.' : 'Backups are user-initiated local JSON files — they are never uploaded to any AM Studio Labs server.'}</li>
+        <li>{isPl ? 'Aplikacja nie zawiera reklam ani trackerów analitycznych.' : 'The app contains no advertising networks and no analytics/tracking SDKs.'}</li>
+      </ul>
+
+      <h2>{isPl ? '2. Komunikacja BLE a broker MQTT (lokalny vs zewnętrzny)' : '2. BLE Direct vs. Local & External MQTT Brokers'}</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>{isPl ? 'Kanał' : 'Channel'}</th>
+              <th>{isPl ? 'Trasa danych' : 'Data Path'}</th>
+              <th>{isPl ? 'Wymagany internet?' : 'Internet Required?'}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>BLE</strong></td>
+              <td>{isPl ? 'Bezpośrednio telefon ↔ ESP32' : 'Directly Phone ↔ ESP32'}</td>
+              <td>{isPl ? 'Nie' : 'No'}</td>
+            </tr>
+            <tr>
+              <td><strong>{isPl ? 'Lokalny broker MQTT (LAN)' : 'Local MQTT Broker (LAN)'}</strong></td>
+              <td>{isPl ? 'Telefon ↔ Twój broker w sieci LAN ↔ ESP32' : 'Phone ↔ Your LAN broker ↔ ESP32'}</td>
+              <td>{isPl ? 'Nie' : 'No'}</td>
+            </tr>
+            <tr>
+              <td><strong>{isPl ? 'Zewnętrzny broker MQTT' : 'External MQTT Broker'}</strong></td>
+              <td>{isPl ? 'Telefon ↔ Zewnętrzny broker wybrany przez Ciebie ↔ ESP32' : 'Phone ↔ External broker chosen by you ↔ ESP32'}</td>
+              <td>{isPl ? 'Tak (zależy od polityki wybranego dostawcy brokera)' : 'Yes (subject to your chosen broker provider)'}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>{isPl ? '3. Zakres wykorzystania Google Play i RevenueCat' : '3. Exact Scope of Google Play & RevenueCat'}</h2>
+      <p>
+        {isPl
+          ? 'Obsługa subskrypcji AmperSense Premium (zakup, odnowienie, weryfikacja uprawnień oraz przywracanie zakupów) wykorzystuje Google Play oraz RevenueCat. Do identyfikacji uprawnień bez zakładania konta służy anonimowy identyfikator subskrypcji ($RCAnonymousID), który możesz podejrzeć i skopiować w Ustawieniach aplikacji na potrzeby kontaktu z pomocą techniczną.'
+          : 'AmperSense Premium purchase, renewal, entitlement verification, and purchase restoration rely on Google Play and RevenueCat. Entitlements are tied to an anonymous subscription identifier ($RCAnonymousID) visible in app Settings — no personal AmperSense account is created.'}
+      </p>
+
+      <h2>{isPl ? '4. Oficjalne dokumenty prawne' : '4. Official Legal Documents'}</h2>
+      <p>
+        {isPl
+          ? 'Niniejsza strona ma charakter informacyjny i nie zastępuje oficjalnych dokumentów prawnych publikowanych przez AM Studio Labs (aktualna wersja 1.7, obowiązująca od 29 listopada 2026 r.):'
+          : 'This summary is for convenience and does not replace the binding legal documents published by AM Studio Labs (current version 1.7, effective 29 November 2026):'}
+      </p>
+      <div style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px;">
+        <a class="btn btn-secondary" href={SITE.legal.privacyUrl} target="_blank" rel="noopener noreferrer">
+          {isPl ? 'Polityka prywatności (v1.7) ↗' : 'Privacy Policy (v1.7) ↗'}
+        </a>
+        <a class="btn btn-secondary" href={SITE.legal.termsUrl} target="_blank" rel="noopener noreferrer">
+          {isPl ? 'Regulamin / Terms of Use (v1.7) ↗' : 'Terms of Use (v1.7) ↗'}
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

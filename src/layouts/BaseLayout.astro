@@ -1,0 +1,80 @@
+---
+import '../styles/global.css';
+import SeoHead from '../components/SeoHead.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { UI_TEXT, type Locale } from '../data/site';
+
+interface Props {
+  title: string;
+  description: string;
+  locale: Locale;
+  noindex?: boolean;
+  ogType?: 'website' | 'article';
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+}
+
+const { title, description, locale, noindex = false, ogType = 'website', jsonLd } = Astro.props;
+const t = UI_TEXT[locale];
+---
+
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <SeoHead
+      title={title}
+      description={description}
+      locale={locale}
+      noindex={noindex}
+      ogType={ogType}
+      jsonLd={jsonLd}
+    />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">{t.skipToContent}</a>
+    <Header locale={locale} />
+    <main id="main-content" data-pagefind-body={!noindex ? '' : undefined}>
+      <slot />
+    </main>
+    <Footer locale={locale} />
+
+    <script is:inline define:vars={{ copyLabel: t.copyCode, copiedLabel: t.copied }}>
+      // Mobile menu toggle
+      const toggle = document.getElementById('mobile-menu-toggle');
+      const drawer = document.getElementById('mobile-nav-drawer');
+      if (toggle && drawer) {
+        toggle.addEventListener('click', () => {
+          const isOpen = drawer.classList.toggle('is-open');
+          toggle.setAttribute('aria-expanded', String(isOpen));
+        });
+      }
+
+      // Progressive code block copy button
+      document.querySelectorAll('pre').forEach((pre) => {
+        if (pre.parentElement && pre.parentElement.classList.contains('code-wrap')) return;
+        const wrap = document.createElement('div');
+        wrap.className = 'code-wrap';
+        pre.parentNode?.insertBefore(wrap, pre);
+        wrap.appendChild(pre);
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'copy-btn';
+        btn.textContent = copyLabel;
+        btn.addEventListener('click', async () => {
+          const text = pre.innerText || pre.textContent || '';
+          try {
+            await navigator.clipboard.writeText(text);
+            btn.textContent = copiedLabel;
+            setTimeout(() => {
+              btn.textContent = copyLabel;
+            }, 1600);
+          } catch {
+            btn.textContent = copyLabel;
+          }
+        });
+        wrap.appendChild(btn);
+      });
+    </script>
+  </body>
+</html>

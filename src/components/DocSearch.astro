@@ -1,0 +1,85 @@
+---
+import { UI_TEXT, withBase, type Locale } from '../data/site';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = UI_TEXT[locale];
+const pagefindPath = withBase('/pagefind/pagefind.js');
+const isPl = locale === 'pl';
+---
+
+<div class="search-box" data-pagefind-ignore>
+  <label for="docs-search-input" class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);">
+    {t.searchPlaceholder}
+  </label>
+  <input
+    id="docs-search-input"
+    class="search-input"
+    type="search"
+    placeholder={t.searchPlaceholder}
+    autocomplete="off"
+    aria-controls="docs-search-results"
+  />
+  <div id="docs-search-results" class="search-results" role="region" aria-live="polite"></div>
+</div>
+
+<script is:inline define:vars={{ pagefindPath, isPl }}>
+  const input = document.getElementById('docs-search-input');
+  const resultsEl = document.getElementById('docs-search-results');
+  let pagefindPromise = null;
+
+  async function loadPagefind() {
+    if (!pagefindPromise) {
+      pagefindPromise = import(pagefindPath)
+        .then(async (pf) => {
+          await pf.init();
+          return pf;
+        })
+        .catch(() => null);
+    }
+    return pagefindPromise;
+  }
+
+  if (input && resultsEl) {
+    let timer = null;
+    input.addEventListener('input', () => {
+      clearTimeout(timer);
+      const q = input.value.trim();
+      if (q.length < 2) {
+        resultsEl.innerHTML = '';
+        return;
+      }
+      timer = setTimeout(async () => {
+        const pf = await loadPagefind();
+        if (!pf) {
+          resultsEl.innerHTML = `<p style="font-size:0.84rem;color:var(--text-muted);margin:0;">${
+            isPl
+              ? 'Indeks wyszukiwania jest dostępny po zbudowaniu produkcyjnym (npm run build).'
+              : 'Search index is available after production build (npm run build).'
+          }</p>`;
+          return;
+        }
+        const search = await pf.search(q);
+        const items = await Promise.all(search.results.slice(0, 8).map((r) => r.data()));
+        if (!items.length) {
+          resultsEl.innerHTML = `<p style="font-size:0.84rem;color:var(--text-muted);margin:0;">${
+            isPl ? 'Brak wyników dla podanego zapytania.' : 'No matching documentation found.'
+          }</p>`;
+          return;
+        }
+        resultsEl.innerHTML = items
+          .map(
+            (item) => `
+            <a class="search-result-item" href="${item.url}">
+              <div style="font-weight:600;font-size:0.92rem;">${item.meta?.title || item.url}</div>
+              <div class="search-result-excerpt">${item.excerpt}</div>
+            </a>`
+          )
+          .join('');
+      }, 160);
+    });
+  }
+</script>

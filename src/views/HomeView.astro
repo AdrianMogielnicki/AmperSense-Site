@@ -1,0 +1,446 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import ProtocolDiagram from '../components/ProtocolDiagram.astro';
+import { SITE, UI_TEXT, localePath, type Locale } from '../data/site';
+import { SCREENSHOTS } from '../data/screenshots';
+import { WIDGETS } from '../data/widgets';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const isPl = locale === 'pl';
+const t = UI_TEXT[locale];
+const siteUrl = Astro.site?.toString().replace(/\/$/, '') || 'https://adrianmogielnicki.github.io';
+
+const title = isPl
+  ? 'AmperSense – sterowanie ESP32 z telefonu przez BLE i MQTT'
+  : 'AmperSense – ESP32 Controller App for Android | BLE & MQTT';
+
+const description = isPl
+  ? 'Twórz własne dashboardy IoT, monitoruj czujniki i steruj mikrokontrolerami ESP32 przez Bluetooth Low Energy (BLE) oraz MQTT na Androidzie. Wbudowany generator kodu Arduino.'
+  : 'Build custom IoT dashboards, monitor sensor data, and control ESP32 microcontrollers over Bluetooth Low Energy (BLE) and MQTT on Android. Includes an Arduino code generator.';
+
+const freeWidgets = WIDGETS.filter((w) => w.tier === 'free');
+const advancedWidgets = WIDGETS.filter((w) => w.category !== 'classic').slice(0, 6);
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: SITE.fullName,
+    url: new URL(localePath(locale, '/'), siteUrl).toString(),
+    inLanguage: locale,
+    publisher: {
+      '@type': 'Organization',
+      name: SITE.publisher.name,
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: SITE.fullName,
+    applicationCategory: 'UtilitiesApplication',
+    operatingSystem: 'Android',
+    softwareVersion: SITE.app.referenceVersion,
+    downloadUrl: SITE.app.googlePlayUrl,
+    url: new URL(localePath(locale, '/'), siteUrl).toString(),
+    description,
+    publisher: {
+      '@type': 'Organization',
+      name: SITE.publisher.name,
+    },
+    offers: {
+      '@type': 'Offer',
+      price: '0',
+      priceCurrency: 'USD',
+      description: isPl
+        ? 'Plan Free bez opłat; opcjonalna subskrypcja Premium dostępna w Google Play.'
+        : 'Free core plan; optional Premium subscription available via Google Play.',
+    },
+  },
+];
+---
+
+<BaseLayout title={title} description={description} locale={locale} jsonLd={jsonLd}>
+  <!-- Hero -->
+  <section class="page-hero">
+    <div class="container hero-split">
+      <div>
+        <span class="eyebrow">Android · ESP32 · BLE &amp; MQTT · AM Studio Labs</span>
+        <h1>{SITE.tagline[locale]}</h1>
+        <p class="lead">
+          {isPl
+            ? 'AmperSense to aplikacja na Androida do sterowania ESP32 i odczytu czujników. Zbuduj własny dashboard IoT bez konta i chmury. Połącz telefon z płytką przez Bluetooth Low Energy (BLE) lub użyj lokalnego brokera MQTT.'
+            : 'AmperSense lets you build custom IoT dashboards, monitor sensor telemetry, and control ESP32 microcontrollers directly over Bluetooth Low Energy (BLE) or an MQTT broker — with no mandatory cloud and no user account.'}
+        </p>
+
+        <div class="hero-actions">
+          <a
+            class="btn btn-primary"
+            href={SITE.app.googlePlayUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <Icon name="download" size={18} />
+            <span>{t.getOnGooglePlay}</span>
+          </a>
+          <a class="btn btn-secondary" href={localePath(locale, '/getting-started/')}>
+            <Icon name="book" size={18} />
+            <span>{t.gettingStarted}</span>
+          </a>
+        </div>
+
+        <p style="color: var(--text-secondary); font-size: 0.95rem; margin: 12px 0;">
+          {isPl ? 'Już wkrótce w App Store na iOS' : 'Coming soon to the App Store for iOS'}
+        </p>
+        <div class="hero-facts">
+          <span><Icon name="grid" size={15} /> {isPl ? '15 klasycznych + 10 Super Widgets / Smart Panels' : '15 Classic + 10 Super Widgets & Smart Panels'}</span>
+          <span><Icon name="code" size={15} /> {isPl ? 'Generator kodu Arduino ESP32' : 'ESP32 Arduino Code Generator'}</span>
+          <span><Icon name="shield" size={15} /> {isPl ? 'Lokalne przechowywanie konfiguracji' : 'Local-first configuration'}</span>
+        </div>
+      </div>
+
+      <div class="hero-screens">
+        <div class="phone-frame">
+          <Image
+            src={SCREENSHOTS.widgetsFreePlan}
+            alt={isPl ? 'Katalog darmowych widżetów AmperSense: Switch, Gauge, Chart, Button, LED indicator' : 'AmperSense Free plan widgets: Switch, Gauge, Chart, Button, LED indicator'}
+            widths={[320, 480]}
+            sizes="(max-width: 768px) 280px, 260px"
+            loading="eager"
+            fetchpriority="high"
+          />
+        </div>
+        <div class="phone-frame">
+          <Image
+            src={SCREENSHOTS.widgetsSuper1}
+            alt={isPl ? 'Zaawansowane Super Widgets i Smart Panels w AmperSense: Control Gauge Compact, Dual Readout Compact, Comparative Gauge, Chart x3' : 'AmperSense Super Widgets and Smart Panels: Control Gauge Compact, Dual Readout Compact, Comparative Gauge, Chart x3'}
+            widths={[320, 480]}
+            sizes="(max-width: 768px) 260px, 260px"
+            loading="eager"
+          />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Clear definition & core capabilities -->
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <span class="eyebrow">{isPl ? 'Możliwości' : 'Core Capabilities'}</span>
+        <h2>
+          {isPl
+            ? 'Zaprojektowane pod realną pracę z ESP32'
+            : 'Built for real ESP32 hardware workflows'}
+        </h2>
+        <p>
+          {isPl
+            ? 'Każdy widżet przesyła i odbiera czytelny tekst UTF-8 (np. "ON", "23.5", "RGB:255,0,0") przez osobny topik MQTT lub charakterystykę BLE GATT.'
+            : 'Every widget exchanges plain UTF-8 text strings (such as "ON", "23.5", or "RGB:255,0,0") over dedicated MQTT topics or BLE GATT characteristics.'}
+        </p>
+      </div>
+
+      <div class="grid-3">
+        <article class="card">
+          <div class="card-meta"><Icon name="bluetooth" size={18} /> <h3>Bluetooth Low Energy (BLE)</h3></div>
+          <p>
+            {isPl
+              ? 'Bezpośrednie połączenie telefonu z ESP32 bez Wi-Fi, routera i brokera. Idealne do warsztatu, terenu i szybkiego prototypowania.'
+              : 'Direct phone-to-ESP32 link with no Wi-Fi, router, or broker required. Ideal for bench testing, field tools, and quick prototypes.'}
+          </p>
+          <a href={localePath(locale, '/docs/bluetooth-low-energy/')}>{isPl ? 'Dokumentacja BLE →' : 'BLE Documentation →'}</a>
+        </article>
+
+        <article class="card">
+          <div class="card-meta"><Icon name="network" size={18} /> <h3>{isPl ? 'Lokalny lub własny MQTT' : 'Local or Self-Hosted MQTT'}</h3></div>
+          <p>
+            {isPl
+              ? 'Połącz aplikację i ESP32 z własnym brokerem (np. Mosquitto w sieci LAN na porcie 1883). Śledzenie obecności urządzenia przez /device/status i LWT.'
+              : 'Connect the app and ESP32 to your own broker (such as Mosquitto on LAN port 1883), with dedicated device presence via /device/status and LWT.'}
+          </p>
+          <a href={localePath(locale, '/docs/mqtt/')}>{isPl ? 'Dokumentacja MQTT →' : 'MQTT Documentation →'}</a>
+        </article>
+
+        <article class="card">
+          <div class="card-meta"><Icon name="code" size={18} /> <h3>{isPl ? 'Generator kodu Arduino' : 'Arduino Code Generator'}</h3></div>
+          <p>
+            {isPl
+              ? '4-etapowy kreator tworzy jednocześnie dopasowany dashboard oraz szkic Arduino-ESP32 ze zgodnymi UUID lub topikami MQTT.'
+              : 'A 4-step guided wizard creates a matching dashboard and ESP32 Arduino sketch with synchronized UUIDs or MQTT topics.'}
+          </p>
+          <a href={localePath(locale, '/docs/arduino-code-generator/')}>{isPl ? 'Jak działa Generator →' : 'How Generator works →'}</a>
+        </article>
+
+        <article class="card">
+          <div class="card-meta"><Icon name="activity" size={18} /> <h3>{isPl ? 'Wykresy i buforowanie CHS v1' : 'Charts & CHS v1 Buffering'}</h3></div>
+          <p>
+            {isPl
+              ? 'Do 120 próbek w lokalnej bazie SQLite oraz opcjonalny bufor kołowy w RAM ESP32, który synchronizuje pomiary po ponownym połączeniu.'
+              : 'Up to 120 samples in local SQLite plus optional ESP32 RAM ring buffering (CHS v1) to recover missed readings on reconnect.'}
+          </p>
+          <a href={localePath(locale, '/docs/chart-history-and-sync/')}>{isPl ? 'Synchronizacja wykresów →' : 'Chart History Sync →'}</a>
+        </article>
+
+        <article class="card">
+          <div class="card-meta"><Icon name="sliders" size={18} /> <h3>Super Widgets &amp; Smart Panels</h3></div>
+          <p>
+            {isPl
+              ? 'Wielokanałowe kafelki Premium (Switch ×4/×8, Chart ×3, Setpoint Panel, Control Gauge Compact, Multi Control) z opcjonalnym RX Feedback.'
+              : 'Multi-channel Premium tiles (Switch ×4/×8, Chart ×3, Setpoint Panel, Control Gauge Compact, Multi Control) with optional RX Feedback.'}
+          </p>
+          <a href={localePath(locale, '/widgets/')}>{t.exploreWidgets} →</a>
+        </article>
+
+        <article class="card">
+          <div class="card-meta"><Icon name="save" size={18} /> <h3>{isPl ? 'Kopia zapasowa JSON' : 'JSON Backup & Restore'}</h3></div>
+          <p>
+            {isPl
+              ? 'Eksportuj i importuj dashboardy, widżety oraz projekty Generatora do pliku JSON bez uzależnienia od zewnętrznej chmury.'
+              : 'Export and import dashboards, widgets, Super Widget components, and Generator projects as local JSON files with no cloud lock-in.'}
+          </p>
+          <a href={localePath(locale, '/docs/backup-and-restore/')}>{isPl ? 'Eksport i import →' : 'Backup & Restore →'}</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- How it works + Generator screenshots -->
+  <section class="section section-alt">
+    <div class="container">
+      <div class="section-header">
+        <span class="eyebrow">{isPl ? 'Przepływ pracy' : 'How It Works'}</span>
+        <h2>
+          {isPl
+            ? 'Od pustej płytki ESP32 do działającego dashboardu'
+            : 'From a bare ESP32 board to a working dashboard'}
+        </h2>
+        <p>
+          {isPl
+            ? 'Wybierz model ESP32, wskaż BLE lub MQTT, dodaj widżety i wgraj wygenerowany szkic w Arduino IDE.'
+            : 'Pick your ESP32 board model, choose BLE or MQTT, add widgets, and flash the generated sketch in Arduino IDE.'}
+        </p>
+      </div>
+
+      <div class="screenshot-gallery">
+        <figure class="screenshot-figure">
+          <div class="phone-frame">
+            <Image
+              src={SCREENSHOTS.addDashboard}
+              alt={isPl ? 'Ekran dodawania dashboardu: ręcznie lub przez generator' : 'Add dashboard screen: Create manually or Create with generator'}
+              widths={[280, 420]}
+              sizes="260px"
+              loading="lazy"
+            />
+          </div>
+          <figcaption>
+            {isPl ? '1. Wybierz „Dodaj dashboard” → „Utwórz z generatorem”.' : '1. Choose Add dashboard → Create with generator.'}
+          </figcaption>
+        </figure>
+
+        <figure class="screenshot-figure">
+          <div class="phone-frame">
+            <Image
+              src={SCREENSHOTS.generatorEsp32Models}
+              alt={isPl ? 'Wybór modelu ESP32 w Generatorze: ESP32, S2, S3, C2, C3, C5, C6, H2' : 'Choosing an ESP32 model in the Generator: ESP32, S2, S3, C2, C3, C5, C6, H2'}
+              widths={[280, 420]}
+              sizes="260px"
+              loading="lazy"
+            />
+          </div>
+          <figcaption>
+            {isPl ? '2. Nazwij projekt i wybierz model ESP32.' : '2. Name your project and select your ESP32 model.'}
+          </figcaption>
+        </figure>
+
+        <figure class="screenshot-figure">
+          <div class="phone-frame">
+            <Image
+              src={SCREENSHOTS.generatorCommunication}
+              alt={isPl ? 'Wybór protokołu komunikacji: BLE lub MQTT' : 'Selecting communication protocol: BLE or MQTT'}
+              widths={[280, 420]}
+              sizes="260px"
+              loading="lazy"
+            />
+          </div>
+          <figcaption>
+            {isPl ? '3. Podaj nazwę urządzenia BLE lub adres brokera MQTT, port i topic bazowy.' : '3. Enter a BLE device name or the MQTT broker host, port and base topic.'}
+          </figcaption>
+        </figure>
+
+        <figure class="screenshot-figure">
+          <div class="phone-frame">
+            <Image
+              src={SCREENSHOTS.generatorWidgetsEmpty}
+              alt={isPl ? 'Lista widżetów nowego projektu' : 'Widget list for a new project'}
+              widths={[280, 420]}
+              sizes="260px"
+              loading="lazy"
+            />
+          </div>
+          <figcaption>
+            {isPl ? '4. Dodaj widżety. W podsumowaniu wybierz „Wygeneruj projekt”.' : '4. Add widgets. On the summary screen, tap Generate project.'}
+          </figcaption>
+        </figure>
+      </div>
+
+      <div style="margin-top: 28px;">
+        <ProtocolDiagram variant="mqtt" locale={locale} />
+      </div>
+    </div>
+  </section>
+
+  <!-- Widget Catalog Preview -->
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <span class="eyebrow">{isPl ? 'Katalog 25 widżetów' : '25 Verified Widgets'}</span>
+        <h2>
+          {isPl
+            ? '5 widżetów Free na start, 20 dodatkowych w Premium'
+            : '5 Free core widgets, plus 20 advanced Premium tiles'}
+        </h2>
+        <p>
+          {isPl
+            ? 'Każdy widżet ma osobną stronę dokumentacji ze specyfikacją payloadów UTF-8, zachowaniem po rozłączeniu i przykładami dla ESP32.'
+            : 'Every widget has its own technical reference page covering UTF-8 payload formats, reconnect behavior, and ESP32 examples.'}
+        </p>
+      </div>
+
+      <h3 style="margin-bottom: 12px;">{isPl ? 'Plan Free (5 podstawowych widżetów)' : 'Free Plan (5 Core Widgets)'}</h3>
+      <div class="grid-3" style="margin-bottom: 28px;">
+        {freeWidgets.map((w) => (
+          <a class="card card-interactive" href={localePath(locale, `/widgets/${w.slug}/`)}>
+            <div class="card-meta">
+              <span class="badge badge-free">Free</span>
+              <span class={`badge ${w.direction === 'RX' ? 'badge-rx' : 'badge-tx'}`}>{w.direction}</span>
+            </div>
+            <h3 style="margin: 0;">{w.name}</h3>
+            <p style="margin: 0; font-size: 0.9rem;">{w.shortDesc[locale]}</p>
+          </a>
+        ))}
+      </div>
+
+      <h3 style="margin-bottom: 12px;">{isPl ? 'Wybrane Super Widgets i Smart Panels (Premium)' : 'Featured Super Widgets & Smart Panels (Premium)'}</h3>
+      <div class="grid-3">
+        {advancedWidgets.map((w) => (
+          <a class="card card-interactive" href={localePath(locale, `/widgets/${w.slug}/`)}>
+            <div class="card-meta">
+              <span class="badge badge-premium">Premium</span>
+              <span class={`badge ${w.direction === 'RX' ? 'badge-rx' : w.direction === 'TX' ? 'badge-tx' : 'badge-bi'}`}>{w.direction}</span>
+              <span class="badge">{w.channels} ch</span>
+            </div>
+            <h3 style="margin: 0;">{w.name}</h3>
+            <p style="margin: 0; font-size: 0.9rem;">{w.shortDesc[locale]}</p>
+          </a>
+        ))}
+      </div>
+
+      <div style="margin-top: 24px; display: flex; flex-wrap: wrap; gap: 12px;">
+        <a class="btn btn-secondary" href={localePath(locale, '/widgets/')}>
+          {isPl ? 'Zobacz wszystkie 25 widżetów' : 'Browse all 25 widgets'}
+          <Icon name="arrow-right" size={16} />
+        </a>
+        <a class="btn btn-secondary" href={localePath(locale, '/ble-vs-mqtt/')}>
+          {isPl ? 'Porównaj BLE i MQTT' : 'Compare BLE vs MQTT'}
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Use cases & Documentation entry points -->
+  <section class="section section-alt">
+    <div class="container">
+      <div class="section-header">
+        <span class="eyebrow">{isPl ? 'Zastosowania i poradniki' : 'Use Cases & Tutorials'}</span>
+        <h2>
+          {isPl
+            ? 'Praktyczne projekty ESP32 z pełną konfiguracją'
+            : 'Practical ESP32 projects with step-by-step configuration'}
+        </h2>
+      </div>
+
+      <div class="grid-2">
+        <a class="card card-interactive" href={localePath(locale, '/tutorials/esp32-temperature-humidity-monitoring/')}>
+          <span class="eyebrow" style="margin-bottom: 0;">DHT22 / BME280</span>
+          <h3>{isPl ? 'Monitorowanie temperatury i wilgotności na ESP32' : 'ESP32 Temperature & Humidity Monitoring'}</h3>
+          <p style="margin: 0;">
+            {isPl
+              ? 'Odczyt czujników na Gauge, Chart oraz Dual Readout Compact bez dopisywania jednostek do payloadu.'
+              : 'Display live readings on Gauge, Chart, and Dual Readout Compact using clean UTF-8 numeric payloads.'}
+          </p>
+        </a>
+
+        <a class="card card-interactive" href={localePath(locale, '/tutorials/esp32-relay-control/')}>
+          <span class="eyebrow" style="margin-bottom: 0;">Switch · Switch ×4/×8</span>
+          <h3>{isPl ? 'Sterowanie przekaźnikami ESP32 z Androida' : 'ESP32 Relay Control from Android'}</h3>
+          <p style="margin: 0;">
+            {isPl
+              ? 'Bezpieczna konfiguracja pojedynczych i wielokanałowych przekaźników wraz z opcjonalnym RX Feedback.'
+              : 'Configure single and multi-channel relay boards safely with optional RX Feedback confirmation.'}
+          </p>
+        </a>
+
+        <a class="card card-interactive" href={localePath(locale, '/tutorials/esp32-visualize-data-chart/')}>
+          <span class="eyebrow" style="margin-bottom: 0;">Chart · CHS v1</span>
+          <h3>{isPl ? 'Wizualizacja danych ESP32 na wykresie z buforowaniem' : 'Visualize ESP32 Data on a Chart with Buffering'}</h3>
+          <p style="margin: 0;">
+            {isPl
+              ? 'Jak działa 120-próbkowa historia SQLite, bufor kołowy RAM w ESP32 i protokół synchronizacji CHS v1.'
+              : 'Understand 120-sample SQLite storage, ESP32 RAM ring buffers, and Chart History Sync (CHS v1).'}
+          </p>
+        </a>
+
+        <a class="card card-interactive" href={localePath(locale, '/tutorials/esp32-greenhouse-monitoring/')}>
+          <span class="eyebrow" style="margin-bottom: 0;">Smart Panels</span>
+          <h3>{isPl ? 'Monitorowanie szklarni i sterowanie nawadnianiem' : 'ESP32 Greenhouse Monitoring & Irrigation'}</h3>
+          <p style="margin: 0;">
+            {isPl
+              ? 'Połączenie odczytów klimatu, harmonogramów na ESP32 i kontroli stref nawadniania.'
+              : 'Combine climate telemetry, autonomous ESP32 schedules, and zone control in one dashboard.'}
+          </p>
+        </a>
+      </div>
+
+      <div style="margin-top: 28px; display: flex; flex-wrap: wrap; gap: 12px;">
+        <a class="btn btn-primary" href={localePath(locale, '/docs/')}>
+          <Icon name="book" size={16} />
+          <span>{t.readDocs}</span>
+        </a>
+        <a class="btn btn-secondary" href={localePath(locale, '/tutorials/')}>
+          {isPl ? 'Wszystkie poradniki ESP32' : 'All ESP32 Tutorials'}
+          <Icon name="arrow-right" size={16} />
+        </a>
+      </div>
+    </div>
+  </section>
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <h2>{isPl ? 'Jak podłączyć ESP32 do telefonu?' : 'How do I connect an ESP32 to my phone?'}</h2>
+      </div>
+      <div class="grid-3">
+        {[
+          ['/tutorials/offline-esp32-dashboard/', 'Dashboard bez internetu', 'Offline ESP32 dashboard', 'Dobierz interwał pomiarów i odzyskaj dane po powrocie w zasięg BLE.', 'Choose a sampling interval and recover readings when the phone returns to BLE range.'],
+          ['/tutorials/free-mqtt-dashboard-android/', 'Darmowy dashboard MQTT', 'Free MQTT dashboard on Android', 'Dodaj odczyt temperatury z działającego brokera, bez zmiany programu płytki.', 'Display an existing numeric sensor topic without rewriting your firmware.'],
+          ['/docs/arduino-code-generator/', 'Generator kodu Arduino', 'ESP32 Arduino code generator', 'Utwórz szkic i dashboard z pasującymi kanałami BLE lub MQTT.', 'Create a sketch and dashboard with matching BLE or MQTT channels.']
+        ].map(([path, pl, en, bodyPl, bodyEn]) => (
+          <a class="card card-interactive" href={localePath(locale, path)}>
+            <h3>{isPl ? pl : en}</h3>
+            <p>{isPl ? bodyPl : bodyEn}</p>
+          </a>
+        ))}
+      </div>
+      <p style="margin-top: 24px;">
+        <strong>{isPl ? 'Porównania i integracje' : 'Comparisons and integrations'}</strong>
+        {' · '}<a href={localePath(locale, '/docs/blynk-alternative/')}>{isPl ? 'Alternatywa dla Blynk' : 'Blynk alternative'}</a>
+        {' · '}<a href={localePath(locale, '/docs/arduino-cloud-alternative/')}>Arduino Cloud vs AmperSense</a>
+        {' · '}<a href={localePath(locale, '/docs/home-assistant-mqtt/')}>Home Assistant + MQTT</a>
+      </p>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,82 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import { CHANGELOG_RELEASES } from '../data/changelog';
+import { SITE, localePath, type Locale } from '../data/site';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const isPl = locale === 'pl';
+
+const title = isPl ? 'Historia wydań (Changelog) – AmperSense' : 'Changelog – AmperSense Release History';
+const description = isPl
+  ? 'Zweryfikowana historia wydań AmperSense z wyraźnym rozróżnieniem kanału produkcyjnego Google Play oraz punktu odniesienia dokumentacji v2.0.1+26.'
+  : 'Verified AmperSense release history clearly distinguishing the Google Play production channel from the documented v2.0.1+26 reference build.';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  name: title,
+  description,
+  inLanguage: locale,
+};
+---
+
+<BaseLayout title={title} description={description} locale={locale} jsonLd={jsonLd}>
+  <section class="page-hero">
+    <div class="container">
+      <Breadcrumbs
+        items={[
+          { label: isPl ? 'Strona główna' : 'Home', href: localePath(locale, '/') },
+          { label: isPl ? 'Historia zmian' : 'Changelog' },
+        ]}
+      />
+      <span class="eyebrow">{isPl ? 'Wydania' : 'Releases'}</span>
+      <h1>{isPl ? 'Historia wydań AmperSense' : 'AmperSense Changelog'}</h1>
+      <p class="lead" style="max-width: 760px;">
+        {isPl
+          ? 'Informacje o wersjach oparte wyłącznie na zweryfikowanych danych. Wyraźnie oddzielamy publiczny kanał Google Play od najnowszej udokumentowanej wersji referencyjnej.'
+          : 'Verified release notes clearly distinguishing the public Google Play production channel from the latest documented reference build.'}
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container-narrow">
+      <div class="callout callout-warn" style="margin-top: 0; margin-bottom: 28px;">
+        <div class="callout-title">{isPl ? 'Wersja referencyjna a dostępność w Google Play' : 'Reference Build vs. Google Play Rollout'}</div>
+        <p>
+          {isPl
+            ? `Dokumentacja na tej stronie odpowiada wersji referencyjnej ${SITE.app.referenceVersion} (tag ${SITE.app.referenceTag}). Poszczególne funkcje mogą być wdrażane w Google Play etapowo — aktualną wersję zainstalowaną na telefonie sprawdzisz na dole ekranu Ustawień w aplikacji.`
+            : `Documentation on this site aligns with reference build ${SITE.app.referenceVersion} (tag ${SITE.app.referenceTag}). Public rollouts on Google Play may occur in stages — check the bottom of app Settings or the Google Play listing for the version currently live on your device.`}
+        </p>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 20px;">
+        {CHANGELOG_RELEASES.map((rel) => (
+          <article class="card">
+            <div class="card-meta">
+              <span class={`badge ${rel.channel === 'production' ? 'badge-free' : 'badge-warn'}`}>
+                {rel.channel === 'production'
+                  ? isPl ? 'Produkcja (Google Play)' : 'Production (Google Play)'
+                  : isPl ? 'Wersja referencyjna / testowa' : 'Reference / Pre-release'}
+              </span>
+              <span class="badge">{rel.date}</span>
+              {rel.tag && <span class="badge">{rel.tag}</span>}
+            </div>
+            <h2 style="margin: 4px 0 6px;">{rel.version}</h2>
+            <p>{rel.summary[locale]}</p>
+            <ul style="color: var(--text-secondary); padding-left: 20px; margin: 0;">
+              {rel.highlights[locale].map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

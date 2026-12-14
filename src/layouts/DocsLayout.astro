@@ -1,0 +1,157 @@
+---
+import type { MarkdownHeading } from 'astro';
+import BaseLayout from './BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import DocSearch from '../components/DocSearch.astro';
+import { SITE, UI_TEXT, localePath, type Locale } from '../data/site';
+
+export interface DocNavEntry {
+  slug: string;
+  title: string;
+  section: string;
+  order: number;
+}
+
+interface Props {
+  title: string;
+  description: string;
+  summary: string;
+  updated: string;
+  locale: Locale;
+  currentSlug: string;
+  allDocs: DocNavEntry[];
+  headings: MarkdownHeading[];
+}
+
+const { title, description, summary, updated, locale, currentSlug, allDocs, headings } = Astro.props;
+const isPl = locale === 'pl';
+const t = UI_TEXT[locale];
+
+const sectionLabels: Record<string, string> = isPl
+  ? {
+      start: 'Start',
+      configuration: 'Konfiguracja',
+      protocols: 'Protokoły i sprzęt',
+      advanced: 'Zaawansowane',
+      help: 'Wsparcie i plan',
+      comparisons: 'Porównania i integracje',
+    }
+  : {
+      start: 'Getting Started',
+      configuration: 'Configuration',
+      protocols: 'Protocols & Hardware',
+      advanced: 'Advanced Features',
+      help: 'Plans & Support',
+      comparisons: 'Comparisons & integrations',
+    };
+
+const sectionOrder = ['start', 'configuration', 'protocols', 'advanced', 'help', 'comparisons'];
+// Keep sidebar labels concise while describing the task in search results.
+const searchTitles: Record<string, [string, string]> = {
+  'bluetooth-low-energy': ['ESP32 Bluetooth LE setup and GATT UUIDs', 'ESP32 przez Bluetooth LE – konfiguracja i UUID'],
+  mqtt: ['ESP32 MQTT topics, broker setup and device status', 'MQTT na ESP32 – broker, topiki i status urządzenia'],
+  premium: ['Free dashboard limits and Premium access', 'Limity dashboardów Free i dostęp Premium'],
+  'smart-panels': ['Smart Panels for ESP32 monitoring and control', 'Smart Panels do pomiarów i sterowania ESP32'],
+  'super-widgets': ['Super Widgets for multi-channel ESP32 dashboards', 'Super Widgets do obsługi wielu kanałów ESP32'],
+  'first-steps': ['Five beginner ESP32 Bluetooth projects', 'Pięć projektów ESP32 przez Bluetooth na start'],
+  installation: ['Install AmperSense on Android and set up Arduino IDE', 'Instalacja AmperSense na Androidzie i konfiguracja Arduino IDE'],
+  troubleshooting: ['ESP32 BLE and MQTT connection troubleshooting', 'Problemy z połączeniem ESP32 przez BLE i MQTT'],
+  'dashboard-configuration': ['Create a manual or generated ESP32 dashboard', 'Jak utworzyć dashboard ESP32 ręcznie lub z Generatorem'],
+};
+const searchTitle = searchTitles[currentSlug]?.[isPl ? 1 : 0] ?? title;
+const sorted = [...allDocs].sort((a, b) => a.order - b.order);
+const currentIndex = sorted.findIndex((d) => d.slug === currentSlug);
+const prevDoc = currentIndex > 0 ? sorted[currentIndex - 1] : null;
+const nextDoc = currentIndex >= 0 && currentIndex < sorted.length - 1 ? sorted[currentIndex + 1] : null;
+
+const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'TechArticle',
+  headline: title,
+  description,
+  inLanguage: locale,
+  dateModified: updated,
+  author: { '@type': 'Organization', name: SITE.publisher.name },
+  publisher: { '@type': 'Organization', name: SITE.publisher.name },
+};
+---
+
+<BaseLayout title={searchTitle} description={description} locale={locale} ogType="article" jsonLd={jsonLd}>
+  <div class="container docs-layout">
+    <aside class="docs-sidebar" aria-label={isPl ? 'Spis dokumentacji' : 'Documentation navigation'} data-pagefind-ignore>
+      <DocSearch locale={locale} />
+      {sectionOrder.map((sec) => {
+        const items = sorted.filter((d) => d.section === sec);
+        if (!items.length) return null;
+        return (
+          <div class="docs-sidebar-group">
+            <div class="docs-sidebar-title">{sectionLabels[sec]}</div>
+            <ul>
+              {items.map((item) => (
+                <li>
+                  <a
+                    href={localePath(locale, `/docs/${item.slug}/`)}
+                    aria-current={item.slug === currentSlug ? 'page' : undefined}
+                  >
+                    {item.title}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        );
+      })}
+    </aside>
+
+    <article class="prose" style="min-width: 0;">
+      <Breadcrumbs
+        items={[
+          { label: isPl ? 'Strona główna' : 'Home', href: localePath(locale, '/') },
+          { label: isPl ? 'Dokumentacja' : 'Docs', href: localePath(locale, '/docs/') },
+          { label: title },
+        ]}
+      />
+      <h1>{title}</h1>
+      <div class="summary-box">
+        <p>{summary}</p>
+      </div>
+      <slot />
+
+      <p style="font-size: 0.82rem; color: var(--text-muted); margin-top: 32px;">
+        {t.publishedBy} · {t.lastUpdated}: {updated}
+      </p>
+
+      {(prevDoc || nextDoc) && (
+        <nav class="doc-pager" aria-label={isPl ? 'Nawigacja między artykułami' : 'Article pagination'} data-pagefind-ignore>
+          {prevDoc && (
+            <a href={localePath(locale, `/docs/${prevDoc.slug}/`)}>
+              <span class="pager-label">← {t.previous}</span>
+              <strong>{prevDoc.title}</strong>
+            </a>
+          )}
+          {nextDoc && (
+            <a class="pager-next" href={localePath(locale, `/docs/${nextDoc.slug}/`)}>
+              <span class="pager-label">{t.next} →</span>
+              <strong>{nextDoc.title}</strong>
+            </a>
+          )}
+        </nav>
+      )}
+    </article>
+
+    {tocHeadings.length > 0 && (
+      <aside class="docs-toc" aria-label={t.onThisPage} data-pagefind-ignore>
+        <div class="docs-toc-title">{t.onThisPage}</div>
+        <ul>
+          {tocHeadings.map((h) => (
+            <li class={`depth-${h.depth}`}>
+              <a href={`#${h.slug}`}>{h.text}</a>
+            </li>
+          ))}
+        </ul>
+      </aside>
+    )}
+  </div>
+</BaseLayout>

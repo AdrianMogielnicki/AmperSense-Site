@@ -1,0 +1,27 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { localePath } from '../data/site';
+---
+
+<BaseLayout
+  title="404 – Page Not Found"
+  description="The requested AmperSense documentation or product page could not be found."
+  locale="en"
+  noindex={true}
+>
+  <section class="section">
+    <div class="container-narrow" style="text-align: center; padding-block: 48px;">
+      <span class="eyebrow">HTTP 404</span>
+      <h1>Page not found / Nie znaleziono strony</h1>
+      <p class="lead">
+        The page you requested does not exist or may have moved. Use the links below to return to AmperSense documentation.
+      </p>
+      <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 24px;">
+        <a class="btn btn-primary" href={localePath('en', '/')}>Home (EN)</a>
+        <a class="btn btn-secondary" href={localePath('pl', '/')}>Strona główna (PL)</a>
+        <a class="btn btn-secondary" href={localePath('en', '/docs/')}>Documentation</a>
+        <a class="btn btn-secondary" href={localePath('en', '/widgets/')}>Widget Catalog</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

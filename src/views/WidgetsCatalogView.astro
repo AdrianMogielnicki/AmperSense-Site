@@ -1,0 +1,175 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import { WIDGETS } from '../data/widgets';
+import { localePath, type Locale } from '../data/site';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const isPl = locale === 'pl';
+
+const title = isPl
+  ? 'Katalog widżetów AmperSense – 15 klasycznych + 10 Super Widgets i Smart Panels'
+  : 'AmperSense Widget Catalog – 15 Classic + 10 Super Widgets & Smart Panels';
+const description = isPl
+  ? 'Pełny katalog 25 widżetów AmperSense dla ESP32 (BLE i MQTT): 5 darmowych widżetów Free, 10 klasycznych Premium oraz 10 wielokanałowych Super Widgets i Smart Panels.'
+  : 'Complete catalog of all 25 verified AmperSense widgets for ESP32 (BLE & MQTT): 5 Free core widgets, 10 Premium classic widgets, and 10 multi-channel Super Widgets & Smart Panels.';
+
+const classicWidgets = WIDGETS.filter((w) => w.category === 'classic');
+const superWidgets = WIDGETS.filter((w) => w.category === 'super');
+const smartPanels = WIDGETS.filter((w) => w.category === 'smart-panel');
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: title,
+  description,
+  inLanguage: locale,
+};
+---
+
+<BaseLayout title={title} description={description} locale={locale} jsonLd={jsonLd}>
+  <section class="page-hero">
+    <div class="container">
+      <Breadcrumbs
+        items={[
+          { label: isPl ? 'Strona główna' : 'Home', href: localePath(locale, '/') },
+          { label: isPl ? 'Widżety' : 'Widgets' },
+        ]}
+      />
+      <span class="eyebrow">15 Classic · 6 Super Widgets · 4 Smart Panels</span>
+      <h1>{isPl ? 'Katalog widżetów AmperSense' : 'AmperSense Widget Catalog'}</h1>
+      <p class="lead" style="max-width: 760px;">
+        {isPl
+          ? 'Wszystkie 25 rzeczywistych widżetów AmperSense (wersja referencyjna v2.0.1+26). Każdy widżet lub komponent korzysta z własnego topiku MQTT albo UUID charakterystyki BLE i wymienia tekst UTF-8.'
+          : 'All 25 verified AmperSense widgets (reference v2.0.1+26). Every classic widget or multi-channel component uses its own MQTT topic or BLE characteristic UUID and exchanges UTF-8 text.'}
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="filter-bar" role="group" aria-label={isPl ? 'Filtruj widżety' : 'Filter widgets'}>
+        <button type="button" class="filter-btn" data-filter="all" aria-pressed="true">{isPl ? 'Wszystkie (25)' : 'All (25)'}</button>
+        <button type="button" class="filter-btn" data-filter="free" aria-pressed="false">Free (5)</button>
+        <button type="button" class="filter-btn" data-filter="classic" aria-pressed="false">{isPl ? 'Klasyczne (15)' : 'Classic (15)'}</button>
+        <button type="button" class="filter-btn" data-filter="super" aria-pressed="false">Super Widgets (6)</button>
+        <button type="button" class="filter-btn" data-filter="smart-panel" aria-pressed="false">Smart Panels (4)</button>
+        <button type="button" class="filter-btn" data-filter="tx" aria-pressed="false">TX</button>
+        <button type="button" class="filter-btn" data-filter="rx" aria-pressed="false">RX</button>
+        <button type="button" class="filter-btn" data-filter="bi" aria-pressed="false">{isPl ? 'Dwukierunkowe' : 'Bidirectional'}</button>
+      </div>
+
+      <h2 id="classic-widgets">{isPl ? 'Widżety klasyczne (15)' : 'Classic Widgets (15)'}</h2>
+      <div class="grid-3" style="margin-bottom: 40px;">
+        {classicWidgets.map((w) => (
+          <a
+            class="card card-interactive widget-card"
+            href={localePath(locale, `/widgets/${w.slug}/`)}
+            data-tier={w.tier}
+            data-category={w.category}
+            data-direction={w.direction === 'Bidirectional' ? 'bi' : w.direction.toLowerCase()}
+          >
+            <div class="card-meta">
+              <span class={`badge ${w.tier === 'free' ? 'badge-free' : 'badge-premium'}`}>
+                {w.tier === 'free' ? 'Free' : 'Premium'}
+              </span>
+              <span class={`badge ${w.direction === 'RX' ? 'badge-rx' : w.direction === 'TX' ? 'badge-tx' : 'badge-bi'}`}>
+                {w.direction}
+              </span>
+            </div>
+            <h3 style="margin: 0;">{w.name}</h3>
+            <p style="margin: 0; font-size: 0.9rem;">{w.shortDesc[locale]}</p>
+            <div style="font-family: var(--font-mono); font-size: 0.78rem; color: var(--text-muted); margin-top: auto;">
+              {w.payloadExamples.slice(0, 2).join(' · ')}
+            </div>
+          </a>
+        ))}
+      </div>
+
+      <h2 id="super-widgets">Super Widgets (6 · Premium)</h2>
+      <p style="margin-bottom: 18px;">
+        {isPl
+          ? 'Wielokanałowe kafelki łączące kilka niezależnych kontrolek lub pomiarów w jednym kafelku.'
+          : 'Multi-channel tiles packing several independent controls or sensor readouts into one compact tile.'}
+      </p>
+      <div class="grid-3" style="margin-bottom: 40px;">
+        {superWidgets.map((w) => (
+          <a
+            class="card card-interactive widget-card"
+            href={localePath(locale, `/widgets/${w.slug}/`)}
+            data-tier={w.tier}
+            data-category={w.category}
+            data-direction={w.direction === 'Bidirectional' ? 'bi' : w.direction.toLowerCase()}
+          >
+            <div class="card-meta">
+              <span class="badge badge-premium">Premium</span>
+              <span class={`badge ${w.direction === 'RX' ? 'badge-rx' : 'badge-tx'}`}>{w.direction}</span>
+              <span class="badge">{w.channels} ch</span>
+            </div>
+            <h3 style="margin: 0;">{w.name}</h3>
+            <p style="margin: 0; font-size: 0.9rem;">{w.shortDesc[locale]}</p>
+            <div style="font-family: var(--font-mono); font-size: 0.78rem; color: var(--text-muted); margin-top: auto;">
+              {w.payloadExamples.slice(0, 2).join(' · ')}
+            </div>
+          </a>
+        ))}
+      </div>
+
+      <h2 id="smart-panels">Smart Panels (4 · Premium)</h2>
+      <p style="margin-bottom: 18px;">
+        {isPl
+          ? 'Złożone panele łączące odczyt na żywo (lub wykres) ze sterowaniem i opcjonalnym RX Feedback w jednym kafelku.'
+          : 'Composite panels pairing live telemetry (or trend charts) with integrated controls and optional RX Feedback.'}
+      </p>
+      <div class="grid-2">
+        {smartPanels.map((w) => (
+          <a
+            class="card card-interactive widget-card"
+            href={localePath(locale, `/widgets/${w.slug}/`)}
+            data-tier={w.tier}
+            data-category={w.category}
+            data-direction={w.direction === 'Bidirectional' ? 'bi' : w.direction.toLowerCase()}
+          >
+            <div class="card-meta">
+              <span class="badge badge-premium">Premium</span>
+              <span class={`badge ${w.direction === 'TX' ? 'badge-tx' : 'badge-bi'}`}>{w.direction}</span>
+              <span class="badge">{w.channels} ch</span>
+              {w.supportsRxFeedback && <span class="badge">RX Feedback</span>}
+            </div>
+            <h3 style="margin: 0;">{w.name}</h3>
+            <p style="margin: 0; font-size: 0.9rem;">{w.shortDesc[locale]}</p>
+            <div style="font-family: var(--font-mono); font-size: 0.78rem; color: var(--text-muted); margin-top: auto;">
+              {w.payloadExamples.slice(0, 2).join(' · ')}
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <script is:inline>
+    const buttons = document.querySelectorAll('.filter-btn');
+    const cards = document.querySelectorAll('.widget-card');
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const filter = btn.getAttribute('data-filter');
+        buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+        cards.forEach((card) => {
+          const tier = card.getAttribute('data-tier');
+          const cat = card.getAttribute('data-category');
+          const dir = card.getAttribute('data-direction');
+          const match =
+            filter === 'all' ||
+            (filter === 'free' && tier === 'free') ||
+            filter === cat ||
+            filter === dir;
+          card.style.display = match ? '' : 'none';
+        });
+      });
+    });
+  </script>
+</BaseLayout>

@@ -1,0 +1,167 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import ProtocolDiagram from '../components/ProtocolDiagram.astro';
+import { SITE, localePath, type Locale } from '../data/site';
+import { SCREENSHOTS } from '../data/screenshots';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const isPl = locale === 'pl';
+
+const title = isPl
+  ? 'Pierwsze kroki z AmperSense – Pierwszy projekt ESP32 (BLE i MQTT)'
+  : 'Getting Started with AmperSense – First ESP32 Project (BLE & MQTT)';
+const description = isPl
+  ? 'Kompletna instrukcja krok po kroku: od instalacji AmperSense, przez wybór ESP32 i generator kodu Arduino, aż po pierwsze sterowanie przez BLE lub MQTT.'
+  : 'Complete 10-step beginner guide: install AmperSense, prepare your ESP32, generate Arduino code, upload in Arduino IDE, and run your first BLE or MQTT dashboard.';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'TechArticle',
+  headline: title,
+  description,
+  inLanguage: locale,
+  dateModified: SITE.docsUpdated,
+  author: { '@type': 'Organization', name: SITE.publisher.name },
+};
+---
+
+<BaseLayout title={title} description={description} locale={locale} ogType="article" jsonLd={jsonLd}>
+  <section class="page-hero">
+    <div class="container">
+      <Breadcrumbs
+        items={[
+          { label: isPl ? 'Strona główna' : 'Home', href: localePath(locale, '/') },
+          { label: isPl ? 'Pierwsze kroki' : 'Getting Started' },
+        ]}
+      />
+      <span class="eyebrow">{isPl ? 'Instrukcja krok po kroku' : '10-Step Quickstart'}</span>
+      <h1>{isPl ? 'Pierwsze kroki z AmperSense i ESP32' : 'Getting Started with AmperSense & ESP32'}</h1>
+      <p class="lead" style="max-width: 760px;">
+        {isPl
+          ? 'Wykonaj pierwszy działający projekt ESP32 bez wcześniejszego doświadczenia z AmperSense. Poniżej znajdziesz wspólną procedurę oraz osobne ścieżki dla BLE i MQTT.'
+          : 'Build your first working ESP32 dashboard with no prior AmperSense experience. Choose BLE or MQTT during setup and follow the instructions for that connection.'}
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container-narrow prose">
+      <div class="summary-box">
+        <p>
+          <strong>{isPl ? 'Najszybsza droga:' : 'Fastest path:'}</strong>{' '}
+          {isPl
+            ? 'Jeśli masz pod ręką płytkę ESP32 z obsługą BLE, zacznij od BLE i kreatora „Utwórz z generatorem” — nie potrzebujesz routera Wi-Fi ani brokera MQTT. Wygenerowany szkic i dashboard będą miały od razu identyczne UUID.'
+            : 'If you have any BLE-capable ESP32 board, start with BLE and "Create with generator" — no Wi-Fi router or MQTT broker is required, and the generated sketch and dashboard automatically share matching UUIDs.'}
+        </p>
+      </div>
+
+      <h2>{isPl ? 'Czego potrzebujesz' : 'What You Need'}</h2>
+      <ul>
+        <li>{isPl ? 'Telefon z systemem Android i aplikacją AmperSense z Google Play.' : 'An Android phone with AmperSense installed from Google Play.'}</li>
+        <li>{isPl ? 'Płytka ESP32 (np. ESP32, ESP32-S3, ESP32-C3, ESP32-C6) i kabel USB do programowania.' : 'An ESP32 board (e.g. ESP32, ESP32-S3, ESP32-C3, ESP32-C6) and a data-capable USB cable.'}</li>
+        <li>{isPl ? 'Do testu przełącznika przyda się zwykła dioda LED z rezystorem szeregowym.' : 'For the switch test, use a standard LED with a series resistor.'}</li>
+        <li>{isPl ? 'Komputer z zainstalowanym Arduino IDE oraz pakietem płytki „Arduino Core for ESP32” (Espressif).' : 'A computer with Arduino IDE and the Espressif "Arduino Core for ESP32" board package installed.'}</li>
+        <li>{isPl ? 'Tylko dla ścieżki MQTT: sieć Wi-Fi oraz uruchomiony broker MQTT (np. Mosquitto na komputerze lub Raspberry Pi w sieci LAN).' : 'For the MQTT path only: a Wi-Fi network and an MQTT broker (e.g. Mosquitto running on a PC or Raspberry Pi on your LAN).'}</li>
+      </ul>
+
+      <h2>{isPl ? '10 kroków do pierwszego działającego projektu' : '10 Steps to Your First Working Project'}</h2>
+
+      <ol>
+        <li>
+          <strong>{isPl ? 'Pobierz aplikację:' : 'Install the app:'}</strong>{' '}
+          {isPl ? 'Zainstaluj AmperSense – IoT Controller z ' : 'Install AmperSense – IoT Controller from '}
+          <a href={SITE.app.googlePlayUrl} target="_blank" rel="noopener noreferrer">Google Play</a>.
+        </li>
+        <li>
+          <strong>{isPl ? 'Przygotuj środowisko ESP32:' : 'Prepare your ESP32 toolchain:'}</strong>{' '}
+          {isPl
+            ? 'W Arduino IDE wybierz dokładny model swojej płytki (np. ESP32 Dev Module lub ESP32S3 Dev Module) i sprawdź port COM/USB.'
+            : 'In Arduino IDE, select your exact board model (e.g. ESP32 Dev Module or ESP32S3 Dev Module) and verify the USB serial port.'}
+        </li>
+        <li>
+          <strong>{isPl ? 'Rozpocznij projekt' : 'Start a project'}</strong>{' '}
+          {isPl ? 'Wybierz „Dodaj dashboard” → „Utwórz z generatorem”. Jeśli masz już własny program na płytce, możesz wybrać ścieżkę ręczną opisaną poniżej.' : 'Choose Add dashboard → Create with generator. If you already have firmware, see the manual setup below.'}
+        </li>
+        <li>
+          <strong>{isPl ? 'Wybierz płytkę i komunikację' : 'Choose a board and connection'}</strong>{' '}
+          {isPl ? 'W kroku 1 nazwij projekt i wybierz model ESP32. W kroku 2 wybierz BLE i podaj nazwę urządzenia albo wybierz MQTT i podaj adres brokera, port oraz topic bazowy.' : 'In step 1, name the project and select the ESP32 model. In step 2, choose BLE and enter a device name, or choose MQTT and enter the broker host, port and base topic.'}
+        </li>
+        <li>
+          <strong>{isPl ? 'Dodaj widżet' : 'Add a widget'}</strong>{' '}
+          {isPl ? 'W kroku 3 dodaj Przełącznik (Switch). Wskaż GPIO podłączony do zwykłej diody LED z rezystorem i zapisz widżet. Generator przypisze kanał komunikacji.' : 'In step 3, add a Switch. Enter the GPIO connected to a standard LED with a series resistor and save the widget. The generator assigns the channel.'}
+        </li>
+        <li>
+          <strong>{isPl ? 'Wygeneruj projekt' : 'Generate the project'}</strong>{' '}
+          {isPl ? 'W kroku 4 sprawdź podsumowanie. Dla MQTT możesz teraz podać dane Wi-Fi lub uzupełnić je w Arduino IDE. Wybierz „Wygeneruj projekt”. Powstaną szkic i powiązany dashboard.' : 'Review the summary in step 4. For MQTT, enter Wi-Fi details here or fill them in later in Arduino IDE. Tap Generate project to create the sketch and linked dashboard.'}
+        </li>
+        <li>
+          <strong>{isPl ? 'Przenieś szkic na komputer' : 'Transfer the sketch'}</strong>{' '}
+          {isPl ? 'Wybierz „Zapisz .ino” lub „Udostępnij”. Plik może zawierać hasło Wi-Fi. Otwórz go w Arduino IDE. Dla MQTT zainstaluj PubSubClient i sprawdź dane sieci.' : 'Choose Save .ino or Share. The file may contain your Wi-Fi password. Open it in Arduino IDE. For MQTT, install PubSubClient and check the network settings.'}
+        </li>
+        <li>
+          <strong>{isPl ? 'Wgraj szkic' : 'Upload the sketch'}</strong>{' '}
+          {isPl ? 'Skompiluj program i wgraj go przez USB. Jeśli dodasz czujniki, uzupełnij funkcje odczytu w szkicu przed wgraniem.' : 'Compile and upload over USB. If you add sensors, implement their read functions in the sketch before uploading.'}
+        </li>
+        <li>
+          <strong>{isPl ? 'Połącz się' : 'Connect'}</strong>{' '}
+          {isPl ? 'Wybierz „Przejdź do dashboardu”. Dla BLE wybierz „Znajdź urządzenie”, przyznaj uprawnienia i wybierz płytkę. Dla MQTT wybierz „Połącz z brokerem” i sprawdź też status urządzenia.' : 'Tap Go to dashboard. For BLE, tap Find device, grant permissions and select your board. For MQTT, tap Connect to broker and check the device status separately.'}
+        </li>
+        <li>
+          <strong>{isPl ? 'Sprawdź działanie' : 'Test the switch'}</strong>{' '}
+          {isPl ? 'Przełącz Switch i obserwuj diodę na płytce. Pozycja przełącznika pokazuje wysłaną komendę, a stan wyjścia możesz odczytać osobnym kanałem.' : 'Toggle the Switch and check the physical LED. The switch shows the requested state. Use a separate read channel to report the output state.'}
+        </li>
+      </ol>
+      <h2>{isPl ? 'Dashboard z własnym firmware' : 'Using existing firmware'}</h2>
+      <p>{isPl
+        ? 'Wybierz „Dodaj dashboard” → „Utwórz ręcznie”. Podaj nazwę, wybierz BLE lub MQTT i naciśnij „Utwórz i dodaj widgety”. Wybierz „Dodaj widget” i ustaw kanały zgodne z kodem płytki. Po zapisaniu widżetu wybierz „Znajdź urządzenie” lub „Skonfiguruj broker”.'
+        : 'Choose Add dashboard → Create manually. Enter a name, choose BLE or MQTT and tap Create and add widgets. Tap Add widget and match its channels to your firmware. Once saved, choose Find device or Configure broker.'}</p>
+
+      <div class="screenshot-gallery" style="margin-block: 28px;">
+        <figure class="screenshot-figure">
+          <div class="phone-frame">
+            <Image src={SCREENSHOTS.generatorEsp32Models} alt="Step 1 of 4: Choose an ESP32 model" widths={[260, 380]} sizes="240px" loading="lazy" />
+          </div>
+          <figcaption>{isPl ? 'Krok 1/4: Wybór modelu ESP32' : 'Step 1 of 4: Choose an ESP32 model'}</figcaption>
+        </figure>
+        <figure class="screenshot-figure">
+          <div class="phone-frame">
+            <Image src={SCREENSHOTS.generatorBleSettings} alt="Step 2 of 4: BLE device name and Advanced UUID settings" widths={[260, 380]} sizes="240px" loading="lazy" />
+          </div>
+          <figcaption>{isPl ? 'Krok 2/4: Nazwa BLE i ustawienia UUID' : 'Step 2 of 4: BLE device name & UUIDs'}</figcaption>
+        </figure>
+      </div>
+
+      <h2>{isPl ? 'Ścieżka A: Pierwszy projekt przez BLE' : 'Path A: Direct BLE Setup'}</h2>
+      <ProtocolDiagram variant="ble" locale={locale} />
+      <ul>
+        <li>{isPl ? 'Nie wymaga Wi-Fi, routera ani brokera MQTT.' : 'No Wi-Fi, router, or MQTT broker required.'}</li>
+        <li>{isPl ? 'Upewnij się, że Bluetooth jest włączony, a Android przyznał uprawnienia Lokalizacja / Urządzenia w pobliżu.' : 'Ensure Bluetooth is ON and Android Bluetooth / Nearby devices (or Location on older Android) permissions are granted.'}</li>
+        <li>{isPl ? 'Widżety wysyłające (Switch, Button) wymagają właściwości WRITE; odbierające (Gauge, Chart, LED) wymagają NOTIFY.' : 'Sending widgets (Switch, Button) require WRITE; receiving widgets (Gauge, Chart, LED) require NOTIFY.'}</li>
+      </ul>
+
+      <h2>{isPl ? 'Ścieżka B: Pierwszy projekt przez MQTT' : 'Path B: Local MQTT Setup'}</h2>
+      <ProtocolDiagram variant="mqtt" locale={locale} />
+      <ul>
+        <li>{isPl ? 'Broker MQTT (np. Mosquitto na porcie 1883) jest osobnym serwerem pośredniczącym — ESP32 w wygenerowanych szkicach działa jako klient Wi-Fi + klient MQTT (nie uruchamia własnego brokera ani SoftAP).' : 'The MQTT broker (e.g. Mosquitto on port 1883) is a separate relay server — generated ESP32 sketches run as Wi-Fi station + MQTT client (no SoftAP and no on-board broker).'}</li>
+        <li>{isPl ? 'Używaj adresu IP brokera (np. 192.168.1.10), jeśli nazwy .local / mDNS działają w Twojej sieci niestabilnie.' : 'Prefer a broker IP address (e.g. 192.168.1.10) if .local / mDNS resolution is unreliable on your LAN.'}</li>
+        <li>{isPl ? 'Nie kończ Base Topic ukośnikiem (np. wpisz ampersense/manual-test). Aplikacja subskrybuje {Base Topic}/#.' : 'Do not end Base Topic with a trailing slash (e.g. use ampersense/manual-test). The app subscribes to {Base Topic}/#.'}</li>
+        <li>{isPl ? 'Obecność ESP32 wymaga publikacji "online" (retain=true) na {Base Topic}/device/status co ~10 s oraz ustawienia LWT na "offline" (timeout w aplikacji: 45 s).' : 'ESP32 presence requires publishing "online" (retain=true) to {Base Topic}/device/status every ~10 s with LWT set to "offline" (app timeout: 45 s).'}</li>
+      </ul>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px;">
+        <a class="btn btn-primary" href={localePath(locale, '/tutorials/esp32-led-bluetooth-control/')}>
+          {isPl ? 'Poradnik: Sterowanie LED przez BLE' : 'Tutorial: Control an LED via BLE'}
+        </a>
+        <a class="btn btn-secondary" href={localePath(locale, '/tutorials/esp32-mqtt-dashboard/')}>
+          {isPl ? 'Poradnik: Dashboard MQTT na ESP32' : 'Tutorial: ESP32 MQTT Dashboard'}
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

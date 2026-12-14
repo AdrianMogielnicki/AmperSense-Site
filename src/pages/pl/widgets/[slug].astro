@@ -1,0 +1,17 @@
+---
+import WidgetDetailView from '../../../views/WidgetDetailView.astro';
+import { WIDGETS, type WidgetSpec } from '../../../data/widgets';
+
+export function getStaticPaths() {
+  return WIDGETS.map((widget) => ({
+    params: { slug: widget.slug },
+    props: { widget },
+  }));
+}
+
+interface Props {
+  widget: WidgetSpec;
+}
+const { widget } = Astro.props;
+---
+<WidgetDetailView widget={widget} locale="pl" />

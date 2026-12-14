@@ -1,0 +1,183 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import { SCREENSHOTS } from '../data/screenshots';
+import { SITE, localePath, type Locale } from '../data/site';
+import type { WidgetSpec } from '../data/widgets';
+
+interface Props {
+  widget: WidgetSpec;
+  locale: Locale;
+}
+
+const { widget, locale } = Astro.props;
+const isPl = locale === 'pl';
+const screenshot = SCREENSHOTS[widget.screenshot];
+
+const categoryLabel =
+  widget.category === 'classic'
+    ? isPl ? 'Widżet klasyczny' : 'Classic Widget'
+    : widget.category === 'super'
+      ? 'Super Widget'
+      : 'Smart Panel';
+
+const title = isPl
+  ? `${widget.name} – Dokumentacja widżetu AmperSense (ESP32 BLE & MQTT)`
+  : `${widget.name} Widget – AmperSense ESP32 BLE & MQTT Reference`;
+const description = `${widget.name} (${widget.tier === 'free' ? 'Free' : 'Premium'}, ${widget.direction}): ${widget.shortDesc[locale]}`;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'TechArticle',
+  headline: title,
+  description,
+  inLanguage: locale,
+  dateModified: SITE.docsUpdated,
+  author: { '@type': 'Organization', name: SITE.publisher.name },
+};
+---
+
+<BaseLayout title={title} description={description} locale={locale} ogType="article" jsonLd={jsonLd}>
+  <section class="page-hero">
+    <div class="container">
+      <Breadcrumbs
+        items={[
+          { label: isPl ? 'Strona główna' : 'Home', href: localePath(locale, '/') },
+          { label: isPl ? 'Widżety' : 'Widgets', href: localePath(locale, '/widgets/') },
+          { label: widget.name },
+        ]}
+      />
+      <div class="card-meta" style="margin-bottom: 12px;">
+        <span class={`badge ${widget.tier === 'free' ? 'badge-free' : 'badge-premium'}`}>
+          {widget.tier === 'free' ? 'Free' : 'Premium'}
+        </span>
+        <span class="badge">{categoryLabel}</span>
+        <span class={`badge ${widget.direction === 'RX' ? 'badge-rx' : widget.direction === 'TX' ? 'badge-tx' : 'badge-bi'}`}>
+          {widget.direction}
+        </span>
+        <span class="badge">{widget.channels} {isPl ? 'kan.' : 'ch'}</span>
+        {widget.supportsRxFeedback && <span class="badge">{isPl ? 'Opcjonalny RX Feedback' : 'Optional RX Feedback'}</span>}
+      </div>
+      <h1>{widget.name}</h1>
+      <p class="lead" style="max-width: 760px;">{widget.shortDesc[locale]}</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="hero-split" style="align-items: start;">
+        <div class="prose">
+          <div class="summary-box">
+            <p>{widget.summary[locale]}</p>
+          </div>
+
+          <h2>{isPl ? 'Format danych i przykładowe payloady' : 'Payload Format & Examples'}</h2>
+          <p>{widget.payloadFormat[locale]}</p>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px;">
+            {widget.payloadExamples.map((ex) => (
+              <code>{ex}</code>
+            ))}
+          </div>
+
+          {widget.multiChannelNote && (
+            <div class="callout">
+              <div class="callout-title">{isPl ? 'Niezależność kanałów' : 'Multi-Channel Independence'}</div>
+              <p>{widget.multiChannelNote[locale]}</p>
+            </div>
+          )}
+
+          <h2>{isPl ? 'Obsługa BLE i MQTT' : 'BLE & MQTT Communication'}</h2>
+          <ul>
+            <li><strong>BLE:</strong> {widget.bleDetails[locale]}</li>
+            <li><strong>MQTT:</strong> {widget.mqttDetails[locale]}</li>
+          </ul>
+
+          <h2>{isPl ? 'Parametry konfiguracji' : 'Configuration Parameters'}</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>{isPl ? 'Parametr' : 'Parameter'}</th>
+                  <th>{isPl ? 'Wymagany' : 'Required'}</th>
+                  <th>{isPl ? 'Opis' : 'Description'}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {widget.params.map((p) => (
+                  <tr>
+                    <td><strong>{p.name}</strong></td>
+                    <td>{p.required ? (isPl ? 'Tak' : 'Yes') : (isPl ? 'Opcjonalny' : 'Optional')}</td>
+                    <td>{p.description[locale]}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <h2>{isPl ? 'Zachowanie po ponownym połączeniu' : 'Reconnect Behavior'}</h2>
+          <p>{widget.reconnectBehavior[locale]}</p>
+
+          <h2>{isPl ? 'Typowe zastosowania' : 'Typical Use Cases'}</h2>
+          <ul>
+            {widget.useCases[locale].map((u) => (
+              <li>{u}</li>
+            ))}
+          </ul>
+
+          <h2>{isPl ? 'Instrukcja konfiguracji' : 'Setup Steps'}</h2>
+          <ol>
+            {widget.setupSteps[locale].map((step) => (
+              <li>{step}</li>
+            ))}
+          </ol>
+
+          <h2>{isPl ? 'Przykładowy fragment kodu ESP32' : 'ESP32 Reference Snippet'}</h2>
+          <pre><code>{widget.esp32Snippet}</code></pre>
+          <p style="font-size: 0.88rem; color: var(--text-muted);">{widget.snippetNote[locale]}</p>
+
+          {widget.relatedTutorials.length > 0 && (
+            <>
+              <h2>{isPl ? 'Powiązane poradniki' : 'Related Tutorials'}</h2>
+              <ul>
+                {widget.relatedTutorials.map((slug) => (
+                  <li>
+                    <a href={localePath(locale, `/tutorials/${slug}/`)}>
+                      {slug.replace(/-/g, ' ')}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+        </div>
+
+        <aside style="display: flex; flex-direction: column; align-items: center; gap: 16px;">
+          <figure class="screenshot-figure">
+            <div class="phone-frame">
+              <Image
+                src={screenshot}
+                alt={`${widget.name} widget preview in AmperSense`}
+                widths={[280, 420]}
+                sizes="280px"
+                loading="eager"
+              />
+            </div>
+            <figcaption>
+              {isPl
+                ? `Rzeczywisty podgląd katalogu AmperSense zawierający widżet ${widget.name}.`
+                : `Real AmperSense widget catalog screen featuring ${widget.name}.`}
+            </figcaption>
+          </figure>
+
+          <div class="card" style="width: 100%; max-width: 300px;">
+            <h3 style="margin: 0;">{isPl ? 'Szybkie odnośniki' : 'Quick Links'}</h3>
+            <a href={localePath(locale, '/widgets/')}>← {isPl ? 'Wszystkie 25 widżetów' : 'All 25 Widgets'}</a>
+            <a href={localePath(locale, '/docs/arduino-code-generator/')}>{isPl ? 'Generator kodu Arduino' : 'Arduino Code Generator'}</a>
+            <a href={localePath(locale, '/docs/widget-configuration/')}>{isPl ? 'Konfiguracja widżetów' : 'Widget Configuration'}</a>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

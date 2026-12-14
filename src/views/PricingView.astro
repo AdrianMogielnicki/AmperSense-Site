@@ -1,0 +1,117 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import Icon from '../components/Icon.astro';
+import { SITE, localePath, type Locale } from '../data/site';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const isPl = locale === 'pl';
+
+const title = isPl ? 'Cennik AmperSense – Porównanie Free i Premium' : 'Pricing – AmperSense Free vs Premium';
+const description = isPl
+  ? 'Porównanie planów Free i Premium w AmperSense. Podstawowe funkcje Free (BLE, MQTT, 5 widżetów) pozostają dostępne bez opłat. Aktualne ceny Premium sprawdzisz w Google Play.'
+  : 'Compare AmperSense Free and Premium plans. Core Free features (BLE, MQTT, 5 widgets) remain available at no cost. Check Google Play for current regional Premium pricing.';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  name: title,
+  description,
+  inLanguage: locale,
+};
+---
+
+<BaseLayout title={title} description={description} locale={locale} jsonLd={jsonLd}>
+  <section class="page-hero">
+    <div class="container">
+      <Breadcrumbs
+        items={[
+          { label: isPl ? 'Strona główna' : 'Home', href: localePath(locale, '/') },
+          { label: isPl ? 'Cennik' : 'Pricing' },
+        ]}
+      />
+      <span class="eyebrow">Free &amp; Premium</span>
+      <h1>{isPl ? 'Porównanie planów Free i Premium' : 'AmperSense Free vs Premium'}</h1>
+      <p class="lead" style="max-width: 760px;">
+        {isPl
+          ? 'Podstawowe funkcje sterowania i monitorowania ESP32 w planie Free pozostają dostępne bez opłat. Plan Premium odblokowuje zaawansowane widżety klasyczne oraz wszystkie 10 Super Widgets i Smart Panels.'
+          : 'Core ESP32 control and monitoring features in the Free plan remain available without payment. Premium unlocks the remaining classic widgets plus all 10 Super Widgets and Smart Panels.'}
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="grid-2" style="margin-bottom: 32px;">
+        <article class="card">
+          <div class="card-meta"><span class="badge badge-free">Free</span></div>
+          <h2 style="margin: 4px 0 6px;">{isPl ? 'Plan Free' : 'Free Plan'}</h2>
+          <p style="font-size: 1.15rem; color: var(--text); font-weight: 600;">
+            {isPl ? 'Bez opłat' : 'No cost'}
+          </p>
+          <p>
+            {isPl
+              ? 'Kompletny zestaw startowy do budowania lokalnych dashboardów ESP32 przez BLE i MQTT.'
+              : 'Everything required to build working local ESP32 dashboards over BLE and MQTT.'}
+          </p>
+          <ul style="color: var(--text-secondary); padding-left: 20px; margin: 0 0 16px;">
+            <li>{isPl ? 'Do 4 aktywnych dashboardów poza DEMO' : 'Up to 4 active dashboards, excluding DEMO'}</li>
+            <li>{isPl ? '5 widżetów podstawowych: Switch, Button, Gauge, Chart, LED Indicator' : '5 core widgets: Switch, Button, Gauge, Chart, LED Indicator'}</li>
+            <li>{isPl ? 'Łączność Bluetooth Low Energy (BLE) oraz MQTT' : 'Bluetooth Low Energy (BLE) and MQTT connectivity'}</li>
+            <li>{isPl ? 'Historia wykresu Chart (120 próbek SQLite + CHS v1)' : 'Chart history (120 SQLite samples + CHS v1)'}</li>
+            <li>{isPl ? 'Gotowe projekty startowe BLE w sekcji Pierwsze kroki' : 'Ready-made BLE starter projects in First Steps'}</li>
+            <li>{isPl ? 'Lokalny eksport i import konfiguracji JSON' : 'Local JSON configuration export and import'}</li>
+            <li>{isPl ? 'Brak konta w chmurze i brak reklam' : 'No cloud account and no ads'}</li>
+          </ul>
+          <a class="btn btn-secondary" href={SITE.app.googlePlayUrl} target="_blank" rel="noopener noreferrer">
+            <Icon name="download" size={16} />
+            <span>{isPl ? 'Pobierz z Google Play' : 'Get it on Google Play'}</span>
+          </a>
+        </article>
+
+        <article class="card" style="border-color: var(--accent-border);">
+          <div class="card-meta"><span class="badge badge-premium">Premium</span></div>
+          <h2 style="margin: 4px 0 6px;">{isPl ? 'AmperSense Premium' : 'AmperSense Premium'}</h2>
+          <p style="font-size: 1.05rem; color: var(--text); font-weight: 600;">
+            {isPl
+              ? 'Aktualna cena regionalna widoczna w Google Play'
+              : 'Current regional pricing shown in Google Play'}
+          </p>
+          <p>
+            {isPl
+              ? 'Dla rozbudowanych projektów ESP32, wielokanałowych paneli sterowania i zaawansowanej kontroli.'
+              : 'Built for multi-channel ESP32 projects, composite panels, and advanced device control.'}
+          </p>
+          <ul style="color: var(--text-secondary); padding-left: 20px; margin: 0 0 16px;">
+            <li>{isPl ? 'Wszystkie możliwości planu Free' : 'Everything included in the Free plan'}</li>
+            <li>{isPl ? 'Bez limitu aktywnych dashboardów' : 'Unlimited active dashboards'}</li>
+            <li>{isPl ? '10 dodatkowych widżetów klasycznych: Slider, Stepper, Dropdown, Timer, Schedule, RGB, Text Input, Joystick, Label, Terminal' : '10 additional classic widgets: Slider, Stepper, Dropdown, Timer, Schedule, RGB, Text Input, Joystick, Label, Terminal'}</li>
+            <li>{isPl ? '6 Super Widgets: Slider Duo, Switch ×4, Switch ×8, Dual Readout Compact, Comparative Gauge, Chart ×3' : '6 Super Widgets: Slider Duo, Switch ×4, Switch ×8, Dual Readout Compact, Comparative Gauge, Chart ×3'}</li>
+            <li>{isPl ? '4 Smart Panels: Multi Control, Control Gauge Compact, Setpoint Panel, Trend Control' : '4 Smart Panels: Multi Control, Control Gauge Compact, Setpoint Panel, Trend Control'}</li>
+            <li>{isPl ? 'Obsługa opcjonalnego RX Feedback w wielokanałowych kontrolkach' : 'Optional RX Feedback confirmation on multi-channel controls'}</li>
+          </ul>
+          <a class="btn btn-primary" href={SITE.app.googlePlayUrl} target="_blank" rel="noopener noreferrer">
+            <Icon name="external" size={16} />
+            <span>{isPl ? 'Sprawdź ofertę w Google Play' : 'Check current offer on Google Play'}</span>
+          </a>
+        </article>
+      </div>
+
+      <div class="callout">
+        <div class="callout-title">{isPl ? 'Informacja o cenach i subskrypcji' : 'Pricing & Billing Information'}</div>
+        <p>
+          {isPl
+            ? 'Ceny AmperSense Premium zależą od kraju, waluty i lokalnych podatków — dlatego zawsze sprawdzaj aktualną cenę oraz warunki odnawiania bezpośrednio w aplikacji i w Google Play przed zakupem. Zakupy i przywracanie subskrypcji obsługuje Google Play we współpracy z RevenueCat. Szczegóły określa '
+            : 'AmperSense Premium pricing varies by country, currency, and local tax — always check the exact price and renewal terms directly inside Google Play before purchasing. Billing and purchase restoration are handled by Google Play together with RevenueCat. Full terms are published in the '}
+          <a href={SITE.legal.termsUrl} target="_blank" rel="noopener noreferrer">
+            {isPl ? 'Regulamin AmperSense (v1.7)' : 'AmperSense Terms of Use (v1.7)'}
+          </a>.
+        </p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

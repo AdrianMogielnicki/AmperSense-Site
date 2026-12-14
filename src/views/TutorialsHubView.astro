@@ -1,0 +1,62 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import { localePath, type Locale } from '../data/site';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const isPl = locale === 'pl';
+
+const tutorials = (await getCollection('tutorials'))
+  .filter((entry) => entry.id.startsWith(`${locale}/`))
+  .sort((a, b) => a.data.order - b.data.order);
+
+const title = isPl ? 'Poradniki ESP32 i projekty IoT – AmperSense' : 'ESP32 Tutorials & IoT Projects – AmperSense';
+const description = isPl
+  ? 'Praktyczne poradniki ESP32 z AmperSense: sterowanie z Androida, BLE, MQTT, czujniki temperatury i wilgotności, przekaźniki, LED RGB, wykresy z CHS v1, szklarnia i wielokanałowe dashboardy.'
+  : 'Practical ESP32 tutorials with AmperSense: Android control, BLE, MQTT, temperature & humidity monitoring, relays, RGB LEDs, CHS v1 charts, greenhouse monitoring, and multi-channel dashboards.';
+---
+
+<BaseLayout title={title} description={description} locale={locale}>
+  <section class="page-hero">
+    <div class="container">
+      <Breadcrumbs
+        items={[
+          { label: isPl ? 'Strona główna' : 'Home', href: localePath(locale, '/') },
+          { label: isPl ? 'Poradniki' : 'Tutorials' },
+        ]}
+      />
+      <span class="eyebrow">ESP32 · BLE · MQTT</span>
+      <h1>{isPl ? 'Poradniki ESP32 i projekty IoT' : 'ESP32 Tutorials & IoT Projects'}</h1>
+      <p class="lead" style="max-width: 760px;">
+        {isPl
+          ? 'Kompletne instrukcje projektowe krok po kroku: wymagania sprzętowe, schemat komunikacji, konfiguracja AmperSense, odniesienia do Generatora kodu oraz diagnostyka.'
+          : 'Complete step-by-step project guides covering hardware requirements, communication flow, AmperSense configuration, Code Generator references, and troubleshooting.'}
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="grid-2">
+        {tutorials.map((tut) => {
+          const slug = tut.id.replace(`${locale}/`, '');
+          return (
+            <a class="card card-interactive" href={localePath(locale, `/tutorials/${slug}/`)}>
+              <div class="card-meta">
+                <span class="badge badge-free">{tut.data.protocol}</span>
+                <span class="badge">{tut.data.difficulty}</span>
+              </div>
+              <h2 style="font-size: 1.25rem; margin: 4px 0 6px;">{tut.data.title}</h2>
+              <p style="margin: 0; font-size: 0.92rem;">{tut.data.description}</p>
+            </a>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

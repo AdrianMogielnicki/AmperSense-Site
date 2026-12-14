@@ -1,0 +1,100 @@
+---
+import { SITE, getAlternatePath, withBase, type Locale } from '../data/site';
+
+interface Props {
+  title: string;
+  description: string;
+  locale: Locale;
+  noindex?: boolean;
+  ogType?: 'website' | 'article';
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+}
+
+const {
+  title,
+  description,
+  locale,
+  noindex = false,
+  ogType = 'website',
+  jsonLd,
+} = Astro.props;
+
+const siteUrl = Astro.site?.toString().replace(/\/$/, '') || 'https://adrianmogielnicki.github.io';
+const canonicalUrl = new URL(Astro.url.pathname, siteUrl).toString();
+const enPath = getAlternatePath(Astro.url.pathname, 'en');
+const plPath = getAlternatePath(Astro.url.pathname, 'pl');
+const enUrl = new URL(enPath, siteUrl).toString();
+const plUrl = new URL(plPath, siteUrl).toString();
+const fullTitle = title.includes(SITE.name) ? title : `${title} | ${SITE.name}`;
+
+const imageUrl = new URL(withBase(`/social/${locale}.png`), siteUrl).href;
+const imageAlt = locale === 'pl'
+  ? 'AmperSense na Androida – sterowanie ESP32 przez BLE i MQTT'
+  : 'AmperSense for Android – control ESP32 over BLE and MQTT';
+
+const organizationSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: SITE.publisher.name,
+  legalName: SITE.publisher.legalName,
+  url: new URL(withBase('/'), siteUrl).toString(),
+  email: SITE.publisher.email,
+};
+
+const schemas: Record<string, unknown>[] = [organizationSchema];
+if (jsonLd) {
+  for (const item of Array.isArray(jsonLd) ? jsonLd : [jsonLd]) {
+    schemas.push({
+      url: canonicalUrl,
+      image: imageUrl,
+      ...item,
+    });
+  }
+}
+---
+
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>{fullTitle}</title>
+<meta name="description" content={description} />
+<meta name="author" content={SITE.publisher.name} />
+<meta name="theme-color" content="#0B0E11" />
+{noindex ? <meta name="robots" content="noindex, nofollow" /> : <meta name="robots" content="index, follow" />}
+
+<link rel="canonical" href={canonicalUrl} />
+{!noindex && (
+  <>
+    <link rel="alternate" hreflang="en" href={enUrl} />
+    <link rel="alternate" hreflang="pl" href={plUrl} />
+    <link rel="alternate" hreflang="x-default" href={enUrl} />
+  </>
+)}
+
+<link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
+<link rel="sitemap" href={withBase('/sitemap-index.xml')} />
+
+<!-- Open Graph -->
+<meta property="og:type" content={ogType} />
+<meta property="og:site_name" content={SITE.fullName} />
+<meta property="og:title" content={fullTitle} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonicalUrl} />
+<meta property="og:locale" content={locale === 'pl' ? 'pl_PL' : 'en_US'} />
+<meta property="og:locale:alternate" content={locale === 'pl' ? 'en_US' : 'pl_PL'} />
+
+<!-- Twitter / Social Card -->
+<meta property="og:image" content={imageUrl} />
+<meta property="og:image:type" content="image/png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content={imageAlt} />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content={imageUrl} />
+<meta name="twitter:image:alt" content={imageAlt} />
+<meta name="twitter:title" content={fullTitle} />
+<meta name="twitter:description" content={description} />
+
+<!-- Structured Data (JSON-LD) -->
+{schemas.map((schema) => (
+  <script is:inline type="application/ld+json" set:html={JSON.stringify(schema).replace(/</g, '\\u003c')} />
+))}
